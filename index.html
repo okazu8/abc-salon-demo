@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | リラクゼーションサロン</title>
+  <meta
+    name="description"
+    content="ABC SALONの公式サイト。静けさの中で、心身を整える上質なリラクゼーション体験を。"
+  />
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/index.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo" aria-label="ABC SALON トップへ">
+        ABC SALON
+        <small>RELAXATION SALON</small>
+      </a>
+
+      <button class="menu-toggle" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav">
+        <a href="#menu">メニュー＆料金</a>
+        <a href="#first">初めての方へ</a>
+        <a href="#access">アクセス</a>
+        <a href="reserve.html" class="btn btn-primary">予約する</a>
+        <a href="mypage.html" class="btn btn-outline">マイページログイン</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="ヒーローエリア">
+      <div class="hero__bg">
+        <div class="hero__slide is-active" style="background-image: url('img/hero/hero-01.jpg');"></div>
+        <div class="hero__slide" style="background-image: url('img/hero/hero-02.jpg');"></div>
+        <div class="hero__slide" style="background-image: url('img/hero/hero-03.jpg');"></div>
+      </div>
+
+      <div class="hero__inner">
+        <div class="hero__content">
+          <span class="hero__eyebrow">quiet luxury & restoration</span>
+          <h1 class="hero__title">
+            深くほどける。<br />
+            静けさの中で整える。
+          </h1>
+          <p class="hero__lead">
+            忙しさの積み重ねで曖昧になった疲労感に、
+            上質で静かな回復時間を。<br />
+            肩・腰・睡眠・だるさなど、その日の状態に合わせて
+            無理のない施術をご提案します。
+          </p>
+          <div class="hero__actions">
+            <a href="reserve.html" class="btn btn-primary">予約する</a>
+            <a href="#chart" class="btn btn-secondary">悩みからメニューを探す</a>
+          </div>
+          <p class="hero__note">
+            〇〇駅徒歩5分 / 12:00~24:00
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="first">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">for first visitors</span>
+          <h2 class="section-title">初めての方へ</h2>
+          <p class="section-desc">
+            その場の強い刺激よりも、日々の疲労に長く向き合えることを大切にしたサロン設計です。
+          </p>
+        </div>
+
+        <div class="intro-grid">
+          <article class="card card--pad">
+            <h3 class="intro-title">コンセプト</h3>
+            <p class="intro-text">
+              ABC SALONは、落ち着いた空間の中で心身の緊張をほどき、
+              忙しい毎日に静かな余白を取り戻すためのリラクゼーションサロンです。
+              表面的な強さだけではなく、継続しやすく、整いやすい施術体験を目指しています。
+            </p>
+
+            <div class="concept-list">
+              <div class="concept-item">
+                <h3>ひとりひとりに合わせた施術</h3>
+                <p>その日のお悩みだけでなく、生活習慣や体の状態までを踏まえ、施術時間と内容を柔軟に調整。お客様一人ひとりに合わせた施術をご提案します。</p>
+              </div>
+              <div class="concept-item">
+                <h3>続けられるケア</h3>
+                <p>短時間のリフレッシュから、じっくり整えるロングコースまで。日常の中で無理なく取り入れられるケアを大切にしています。</p>
+              </div>
+              <div class="concept-item">
+                <h3>体を整える習慣</h3>
+                <p>リラクゼーションを特別なご褒美ではなく、体を整える日常の習慣へ。施術とアフターフォローを通じて、健やかな状態を保つサポートを行います。</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="course-cards">
+          <div class="course-card">
+            <h4>ヘッド</h4>
+            <p>眼精疲労、思考疲れ、睡眠前後の重さが気になる方向けの短時間〜中時間メニューを想定。</p>
+          </div>
+          <div class="course-card">
+            <h4>上半身</h4>
+            <p>首・肩・肩甲帯まわりを中心に、デスクワーク由来の疲労感へアプローチする想定。</p>
+          </div>
+          <div class="course-card">
+            <h4>下半身 / 全身</h4>
+            <p>立ち仕事や移動疲れ、全身の重だるさに対して、全体の巡りを整える長めの施術を想定。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="chart">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">care navigator</span>
+          <h2 class="section-title">お悩みチャート</h2>
+          <p class="section-desc">
+            ボタンを選ぶと、悩みの傾向とおすすめの利用イメージを仮表示するサンプルです。
+          </p>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="card chart-panel">
+            <div class="chart-step is-active" data-step="1">
+              <h3 class="chart-question">今、一番気になる悩みは？</h3>
+              <div class="chart-options">
+                <button class="chart-option" data-answer="pain" data-next="2">肩こり・腰痛・頭痛</button>
+                <button class="chart-option" data-answer="eye" data-next="2">眼精疲労</button>
+                <button class="chart-option" data-answer="stress" data-next="2">全身のだるさ・睡眠・気分</button>
+              </div>
+            </div>
+
+            <div class="chart-step" data-step="2">
+              <h3 class="chart-question">その不調はいつ頃から気になっていますか？</h3>
+              <div class="chart-options">
+                <button class="chart-option" data-answer="days" data-next="3">数日</button>
+                <button class="chart-option" data-answer="weeks" data-next="3">数週間</button>
+                <button class="chart-option" data-answer="months" data-next="3">数か月以上</button>
+                <button class="chart-option" data-answer="year" data-next="3">1年近く / それ以上</button>
+              </div>
+              <div class="chart-actions">
+                <button class="btn btn-outline chart-back">戻る</button>
+              </div>
+            </div>
+
+            <div class="chart-step" data-step="3">
+              <h3 class="chart-question" id="dynamic-question">追加で教えてください</h3>
+              <div class="chart-options" id="dynamic-options"></div>
+              <div class="chart-actions">
+                <button class="btn btn-outline chart-back">戻る</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card chart-result" id="chart-result">
+            <span class="result-badge">RESULT</span>
+            <h3 class="result-title">悩みに合わせたご提案を表示します</h3>
+            <p class="result-desc">
+              まずは左側の質問に答えると、ここに仮の分類結果とおすすめメニューが表示されます。
+            </p>
+
+            <div class="result-menu">
+              <div class="result-menu-item">
+                <h4>おすすめ例</h4>
+                <p>90分 / 120分など、状態に応じた施術時間を表示する想定。</p>
+              </div>
+              <div class="result-menu-item">
+                <h4>短時間メニュー</h4>
+                <p>忙しい方向けに、15分 / 30分のリフレッシュ利用も併記する想定。</p>
+              </div>
+            </div>
+
+            <div class="result-cta">
+              <a href="reserve.html" class="btn btn-primary">この内容で予約する</a>
+              <button class="btn btn-outline" id="chart-reset">最初からやり直す</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="menu">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">menu & price</span>
+          <h2 class="section-title">メニュー・料金表</h2>
+          <p class="section-desc">
+            時間ベースで選びやすいよう、仮の価格表をそのまま反映。オプション等は後から追記しやすい構成にしてある。
+          </p>
+        </div>
+
+        <div class="menu-section">
+          <article class="price-block">
+            <div class="price-block__head">
+              <h3>通常メニュー</h3>
+              <p>通常利用向けの基本メニュー</p>
+            </div>
+            <div class="price-block__body">
+              <div class="price-table-wrap">
+                <table class="price-table">
+                  <thead>
+                    <tr>
+                      <th>メニュー</th>
+                      <th>時間(分)</th>
+                      <th>料金</th>
+                      <th>推奨</th>
+                      <th>単価</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="course-cell" rowspan="5">アロマ（脱衣）</td><td>180</td><td>¥28,500</td><td class="recommend">★</td><td>¥9,500</td></tr>
+                    <tr><td>150</td><td>¥23,750</td><td class="recommend">★</td><td>¥9,500</td></tr>
+                    <tr><td>120</td><td>¥19,000</td><td class="recommend">★</td><td>¥9,500</td></tr>
+                    <tr><td>90</td><td>¥15,000</td><td></td><td>¥10,000</td></tr>
+                    <tr><td>60</td><td>¥11,000</td><td></td><td>¥11,000</td></tr>
+
+                    <tr><td class="course-cell" rowspan="7">アロマ以外（着衣）</td><td>180</td><td>¥28,500</td><td></td><td>¥9,500</td></tr>
+                    <tr><td>150</td><td>¥23,750</td><td></td><td>¥9,500</td></tr>
+                    <tr><td>120</td><td>¥19,000</td><td></td><td>¥9,500</td></tr>
+                    <tr><td>90</td><td>¥15,000</td><td></td><td>¥10,000</td></tr>
+                    <tr><td>60</td><td>¥11,000</td><td></td><td>¥11,000</td></tr>
+                    <tr><td>30</td><td>¥4,000</td><td></td><td>¥8,000</td></tr>
+                    <tr><td>15</td><td>¥2,000</td><td></td><td>¥8,000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="price-note">※ 料金は仮設定。オプション、指名料、足湯などは後から別ブロック追加しやすい構成。</p>
+            </div>
+          </article>
+
+          <article class="price-block">
+            <div class="price-block__head">
+              <h3>サブスク型（毎月決済）</h3>
+              <p>継続利用を想定した月額プラン</p>
+            </div>
+            <div class="price-block__body">
+              <div class="price-table-wrap">
+                <table class="price-table">
+                  <thead>
+                    <tr>
+                      <th>メニュー</th>
+                      <th>時間(分)</th>
+                      <th>料金</th>
+                      <th>推奨</th>
+                      <th>単価</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="course-cell">アロマ入り</td><td>240</td><td>¥37,000</td><td class="recommend">★★</td><td>¥9,250</td></tr>
+                    <tr><td class="course-cell">アロマ入り</td><td>360</td><td>¥54,990</td><td class="recommend">★★</td><td>¥9,165</td></tr>
+                    <tr><td class="course-cell">アロマなし</td><td>240</td><td>¥37,000</td><td class="recommend">★★</td><td>¥9,250</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <article class="price-block">
+            <div class="price-block__head">
+              <h3>初回メニュー</h3>
+              <p>初回利用向けのトライアル価格</p>
+            </div>
+            <div class="price-block__body">
+              <div class="price-table-wrap">
+                <table class="price-table">
+                  <thead>
+                    <tr>
+                      <th>メニュー</th>
+                      <th>時間(分)</th>
+                      <th>料金</th>
+                      <th>推奨</th>
+                      <th>単価</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="course-cell" rowspan="5">アロマ（脱衣）</td><td>180</td><td>¥26,100</td><td class="recommend">★</td><td>¥8,700</td></tr>
+                    <tr><td>150</td><td>¥21,750</td><td class="recommend">★</td><td>¥8,700</td></tr>
+                    <tr><td>120</td><td>¥17,500</td><td class="recommend">★</td><td>¥8,750</td></tr>
+                    <tr><td>90</td><td>¥13,500</td><td></td><td>¥9,000</td></tr>
+                    <tr><td>60</td><td>¥9,000</td><td></td><td>¥9,000</td></tr>
+
+                    <tr><td class="course-cell" rowspan="7">アロマ以外（着衣）</td><td>180</td><td>¥25,500</td><td></td><td>¥8,500</td></tr>
+                    <tr><td>150</td><td>¥21,250</td><td></td><td>¥8,500</td></tr>
+                    <tr><td>120</td><td>¥17,000</td><td></td><td>¥8,500</td></tr>
+                    <tr><td>90</td><td>¥12,990</td><td></td><td>¥8,660</td></tr>
+                    <tr><td>60</td><td>¥9,000</td><td></td><td>¥9,000</td></tr>
+                    <tr><td>30</td><td>¥4,000</td><td></td><td>¥8,000</td></tr>
+                    <tr><td>15</td><td>¥2,000</td><td></td><td>¥8,000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">flow</span>
+          <h2 class="section-title">施術の流れ</h2>
+          <p class="section-desc">
+            初回の来店イメージがつきやすいように、最低限の流れを仮配置。
+          </p>
+        </div>
+
+        <div class="flow-grid">
+          <div class="flow-card">
+            <div class="flow-step">01</div>
+            <h3>ご予約</h3>
+            <p>予約ページから日時・コースを選択し、ご予約いただく想定です。</p>
+          </div>
+          <div class="flow-card">
+            <div class="flow-step">02</div>
+            <h3>ご来店・カウンセリング</h3>
+            <p>その日の状態、気になる部位、過ごし方などを簡単にヒアリングします。</p>
+          </div>
+          <div class="flow-card">
+            <div class="flow-step">03</div>
+            <h3>施術</h3>
+            <p>アロマまたは着衣メニューから、状態に応じて無理のない施術をご提案します。</p>
+          </div>
+          <div class="flow-card">
+            <div class="flow-step">04</div>
+            <h3>アフターフォロー</h3>
+            <p>施術後の状態を確認し、日常ケアのヒントや次回目安をご案内する想定です。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="access">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">access</span>
+          <h2 class="section-title">アクセス</h2>
+          <p class="section-desc">
+            最寄駅・営業時間・支払い方法など
+          </p>
+        </div>
+
+        <div class="access-grid">
+          <article class="card access-box">
+            <dl class="access-list">
+              <div class="access-row">
+                <dt>所在地</dt>
+                <dd>〒000-0000 東京都○○区○○ 0-0-0 ○○ビル 1F</dd>
+              </div>
+              <div class="access-row">
+                <dt>最寄駅</dt>
+                <dd>○○駅 徒歩5分 / △△駅 徒歩8分</dd>
+              </div>
+              <div class="access-row">
+                <dt>営業時間</dt>
+                <dd>平日 12:00–24:00 / 土日祝 10:00–24:00</dd>
+              </div>
+              <div class="access-row">
+                <dt>定休日</dt>
+                <dd>なし</dd>
+              </div>
+              <div class="access-row">
+                <dt>支払い方法</dt>
+                <dd>現金 / 各種クレジットカード / QR決済</dd>
+              </div>
+              <div class="access-row">
+                <dt>駐車場</dt>
+                <dd>駐車場なし / 駐輪場なし</dd>
+              </div>
+              <div class="access-row">
+                <dt>ご利用形態</dt>
+                <dd>基本予約制・直前予約OK</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="card access-box">
+            <div class="route-steps">
+              <div class="route-step">
+                <img src="img/access/access-01.jpg" alt="駅出口のダミー写真" class="route-photo" />
+                <div>
+                  <h4>1. ○○駅の南口を出ます</h4>
+                  <p>改札を出て右手に進み、大通りへ向かいます。</p>
+                </div>
+              </div>
+              <div class="route-step">
+                <img src="img/access/access-02.jpg" alt="交差点のダミー写真" class="route-photo" />
+                <div>
+                  <h4>2. 交差点を直進します</h4>
+                  <p>カフェのある角をそのまま直進し、2つ目の角を左へ。</p>
+                </div>
+              </div>
+              <div class="route-step">
+                <img src="img/access/access-03.jpg" alt="建物入口のダミー写真" class="route-photo" />
+                <div>
+                  <h4>3. 右手のビル3Fです</h4>
+                  <p>ガラス扉から入り、エレベーターで3Fへお越しください。</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">faq</span>
+          <h2 class="section-title">FAQ</h2>
+          <p class="section-desc">よくある質問</p>
+        </div>
+
+        <div class="faq-grid">
+          <div class="faq-item">
+            <button class="faq-q">初回は何分コースを選ぶのがおすすめですか？</button>
+            <div class="faq-a">
+              状態確認の時間も含め、ゆっくり整えたい方は90分以上を想定しています。短時間利用をご希望の場合は15分・30分メニューも想定しています。
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">着替えはありますか？</button>
+            <div class="faq-a">
+              アロマは脱衣、その他は着衣メニュー想定です。実運用時に、着替えの有無や注意事項を追記してください。
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">痛みが強い場合も予約して大丈夫ですか？</button>
+            <div class="faq-a">
+              急性のけが、炎症、医療的判断が必要と思われる症状については、医療機関の受診をご案内する想定です。
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">男性も利用できますか？</button>
+            <div class="faq-a">
+              利用対象や条件は運営方針次第なので、実際の方針が固まり次第ここに明記してください。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer footer-home">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <h2>ABC SALON</h2>
+          <p>
+            体を整える時間を、特別なご褒美ではなく日常へ。
+            落ち着いた空間で心身を整えるパーソナルリラクゼーションサロンです。
+          </p>
+        </div>
+
+        <nav class="footer__nav">
+          <a href="#menu">メニュー＆料金</a>
+          <a href="#first">初めての方へ</a>
+          <a href="#access">アクセス</a>
+          <a href="reserve.html">予約する</a>
+          <a href="#faq">FAQ</a>
+          <a href="#">コラム</a>
+        </nav>
+      </div>
+
+      <div class="footer__copy">
+        © ABC SALON. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

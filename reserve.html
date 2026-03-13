@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | ご予約</title>
+  <meta
+    name="description"
+    content="ABC SALONの予約ページ。メニュー・指名・空き枠を選んでご予約いただけます。"
+  />
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/reserve.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo" aria-label="ABC SALON トップへ">
+        ABC SALON
+        <small>RELAXATION SALON</small>
+      </a>
+
+      <nav class="site-nav">
+        <a href="index.html#menu">メニュー＆料金</a>
+        <a href="index.html#first">初めての方へ</a>
+        <a href="index.html#access">アクセス</a>
+        <a href="reserve.html" class="btn btn-primary">予約する</a>
+        <a href="mypage.html" class="btn btn-outline">マイページログイン</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-mini">
+    <div class="hero-mini__inner">
+      <span class="hero-mini__eyebrow">reserve</span>
+      <h1>ご予約</h1>
+      <p>
+        メニュー・指名・空き枠を選択し、お客様情報をご入力ください。<br />
+        問診票は任意ですが、事前入力でよりスムーズなご案内が可能です。
+      </p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="reserve-layout">
+        <form class="section-stack" id="reserve-form">
+          <section class="card">
+            <div class="card__head">
+              <h2>1. メニューを選ぶ</h2>
+              <p>まずは施術内容と時間を選択してください。</p>
+            </div>
+            <div class="card__body">
+              <div class="field">
+                <div class="label-row">
+                  <label>施術メニュー</label>
+                  <span class="tag-required">必須</span>
+                </div>
+                <div class="choice-grid choice-grid--2" id="menu-options">
+                  <div class="choice-card">
+                    <input type="radio" name="menuCourse" id="menu-aroma-120" value="アロマ（脱衣）120分 / ¥19,000" />
+                    <label for="menu-aroma-120">
+                      <span class="choice-title">アロマ（脱衣）120分</span>
+                      <span class="choice-desc">深く休みたい方へ / ¥19,000</span>
+                    </label>
+                  </div>
+
+                  <div class="choice-card">
+                    <input type="radio" name="menuCourse" id="menu-aroma-90" value="アロマ（脱衣）90分 / ¥15,000" />
+                    <label for="menu-aroma-90">
+                      <span class="choice-title">アロマ（脱衣）90分</span>
+                      <span class="choice-desc">全身を整えたい方へ / ¥15,000</span>
+                    </label>
+                  </div>
+
+                  <div class="choice-card">
+                    <input type="radio" name="menuCourse" id="menu-clothed-90" value="アロマ以外（着衣）90分 / ¥15,000" />
+                    <label for="menu-clothed-90">
+                      <span class="choice-title">アロマ以外（着衣）90分</span>
+                      <span class="choice-desc">首肩・腰まわりを含めて調整 / ¥15,000</span>
+                    </label>
+                  </div>
+
+                  <div class="choice-card">
+                    <input type="radio" name="menuCourse" id="menu-clothed-60" value="アロマ以外（着衣）60分 / ¥11,000" />
+                    <label for="menu-clothed-60">
+                      <span class="choice-title">アロマ以外（着衣）60分</span>
+                      <span class="choice-desc">定番の基本コース / ¥11,000</span>
+                    </label>
+                  </div>
+
+                  <div class="choice-card">
+                    <input type="radio" name="menuCourse" id="menu-clothed-30" value="アロマ以外（着衣）30分 / ¥4,000" />
+                    <label for="menu-clothed-30">
+                      <span class="choice-title">アロマ以外（着衣）30分</span>
+                      <span class="choice-desc">短時間リフレッシュ / ¥4,000</span>
+                    </label>
+                  </div>
+
+                  <div class="choice-card">
+                    <input type="radio" name="menuCourse" id="menu-clothed-15" value="アロマ以外（着衣）15分 / ¥2,000" />
+                    <label for="menu-clothed-15">
+                      <span class="choice-title">アロマ以外（着衣）15分</span>
+                      <span class="choice-desc">仕事の合間のクイック利用 / ¥2,000</span>
+                    </label>
+                  </div>
+                </div>
+                <p class="hint">仮ページのため一部コースのみ表示。後で全メニュー版へ差し替え可能。</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card__head">
+              <h2>2. 指名を選ぶ</h2>
+              <p>スタッフ希望がある場合は指名を選択してください。</p>
+            </div>
+            <div class="card__body">
+              <div class="choice-grid choice-grid--3">
+                <div class="choice-card">
+                  <input type="radio" name="nomination" id="nomi-none" value="指名なし" checked />
+                  <label for="nomi-none">
+                    <span class="choice-title">指名なし</span>
+                    <span class="choice-desc"></span>
+                  </label>
+                </div>
+
+                <div class="choice-card">
+                  <input type="radio" name="nomination" id="nomi-staff-a" value="セラピスト A（指名）" />
+                  <label for="nomi-staff-a">
+                    <span class="choice-title">セラピスト A</span>
+                    <span class="choice-desc">指名料 ¥500 / 得意施術 睡眠改善</span>
+                  </label>
+                </div>
+
+                <div class="choice-card">
+                  <input type="radio" name="nomination" id="nomi-staff-b" value="セラピスト B（指名）" />
+                  <label for="nomi-staff-b">
+                    <span class="choice-title">セラピスト B</span>
+                    <span class="choice-desc">指名料 ¥500 / 得意施術 腰痛</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="staff-note" id="staff-note">
+                指名なしの場合、予約可能枠を広く表示する想定
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card__head">
+              <h2>3. 空き枠を選ぶ</h2>
+              <p>メニューと指名の選択内容に応じた予約可能枠を仮表示しています。</p>
+            </div>
+            <div class="card__body">
+              <div class="notice-box" style="margin-bottom:16px;">
+                実際の予約システムでは、ここにカレンダー連動の空き枠一覧が表示される想定<br />
+                今はフロントの見た目確認用としてサンプル表示
+              </div>
+
+              <div class="slots-wrap" id="slots-wrap"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card__head">
+              <h2>4. お客様情報を入力</h2>
+              <p>この情報の入力時点で予約完了とする想定</p>
+            </div>
+            <div class="card__body">
+              <div class="field-grid">
+                <div class="field">
+                  <div class="label-row">
+                    <label for="customer-name">お名前</label>
+                    <span class="tag-required">必須</span>
+                  </div>
+                  <input type="text" id="customer-name" name="customerName" placeholder="例：山田 花子" required />
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="customer-gender">性別</label>
+                    <span class="tag-required">必須</span>
+                  </div>
+                  <select id="customer-gender" name="customerGender" required>
+                    <option value="">選択してください</option>
+                    <option>女性</option>
+                    <option>男性</option>
+                    <option>その他</option>
+                    <option>回答しない</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="customer-birth">生年月日</label>
+                    <span class="tag-required">必須</span>
+                  </div>
+                  <input type="date" id="customer-birth" name="customerBirth" required />
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="customer-phone">電話番号</label>
+                    <span class="tag-required">必須</span>
+                  </div>
+                  <input type="tel" id="customer-phone" name="customerPhone" placeholder="例：09012345678" required />
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="customer-email">メールアドレス</label>
+                    <span class="tag-required">必須</span>
+                  </div>
+                  <input type="email" id="customer-email" name="customerEmail" placeholder="例：sample@example.com" required />
+                </div>
+
+                <div class="field full">
+                  <div class="label-row">
+                    <label for="postal-code">住所</label>
+                    <span class="tag-required">必須</span>
+                  </div>
+
+                  <div class="address-block">
+                    <div class="address-search">
+                      <input
+                        type="text"
+                        id="postal-code"
+                        name="postal_code"
+                        inputmode="numeric"
+                        autocomplete="postal-code"
+                        placeholder="郵便番号（例：145-0073）"
+                        maxlength="8"
+                        required
+                      />
+                      <button type="button" class="address-lookup-btn" id="address-lookup-btn">住所検索</button>
+                    </div>
+
+                    <p class="hint">郵便番号を入力して「住所検索」を押すと、都道府県・市区町村・町名まで自動入力します。</p>
+                    <p class="field-error" id="postal-code-error" aria-live="polite"></p>
+
+                    <div class="address-grid">
+                      <div class="field">
+                        <div class="label-row">
+                          <label for="prefecture">都道府県</label>
+                        </div>
+                        <input
+                          type="text"
+                          id="prefecture"
+                          name="prefecture"
+                          autocomplete="address-level1"
+                          placeholder="例：東京都"
+                          required
+                        />
+                      </div>
+
+                      <div class="field">
+                        <div class="label-row">
+                          <label for="city">市区町村・町名</label>
+                        </div>
+                        <input
+                          type="text"
+                          id="city"
+                          name="city"
+                          autocomplete="address-level2"
+                          placeholder="例：大田区北嶺町"
+                          required
+                        />
+                      </div>
+
+                      <div class="field">
+                        <div class="label-row">
+                          <label for="address-line1">番地</label>
+                        </div>
+                        <input
+                          type="text"
+                          id="address-line1"
+                          name="address_line1"
+                          autocomplete="address-line1"
+                          placeholder="例：43-6"
+                          required
+                        />
+                      </div>
+
+                      <div class="field">
+                        <div class="label-row">
+                          <label for="address-line2">建物名・部屋番号</label>
+                          <span class="tag-optional">任意</span>
+                        </div>
+                        <input
+                          type="text"
+                          id="address-line2"
+                          name="address_line2"
+                          autocomplete="address-line2"
+                          placeholder="例：○○マンション301号室"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card__head">
+              <h2>5. 事前問診票</h2>
+              <p>任意入力。あらかじめご記入いただくと、当日のご案内をよりスムーズに進めやすくなります。</p>
+            </div>
+            <div class="card__body section-stack">
+              <div class="field">
+                <div class="label-row">
+                  <label>問診票入力</label>
+                  <span class="tag-optional">任意</span>
+                  <span class="tag-bonus">入力で施術時間5分プラス</span>
+                </div>
+                <p class="hint">
+                  実運用時には「任意」表記にしつつ、入力メリットを明確にすると離脱しにくい。
+                </p>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label>悩み（強い順に 1 → 2 → 3 で選択）</label>
+                  <span class="tag-optional">任意</span>
+                </div>
+
+                <div class="field-grid field-grid--3">
+                  <div class="field">
+                    <p class="subsection-title">第1優先</p>
+                    <div class="rank-wrap">
+                      <div class="rank-item"><input type="radio" name="trouble1" id="trouble1-shoulder" value="肩こり" /><label for="trouble1-shoulder">肩こり</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble1" id="trouble1-lowback" value="腰の重さ" /><label for="trouble1-lowback">腰の重さ</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble1" id="trouble1-head" value="頭重感・頭痛" /><label for="trouble1-head">頭重感・頭痛</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble1" id="trouble1-eye" value="眼精疲労" /><label for="trouble1-eye">眼精疲労</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble1" id="trouble1-sleep" value="睡眠" /><label for="trouble1-sleep">睡眠</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble1" id="trouble1-fatigue" value="全身のだるさ" /><label for="trouble1-fatigue">全身のだるさ</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble1" id="trouble1-mood" value="気分の切り替え" /><label for="trouble1-mood">気分の切り替え</label></div>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <p class="subsection-title">第2優先</p>
+                    <div class="rank-wrap">
+                      <div class="rank-item"><input type="radio" name="trouble2" id="trouble2-shoulder" value="肩こり" /><label for="trouble2-shoulder">肩こり</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble2" id="trouble2-lowback" value="腰の重さ" /><label for="trouble2-lowback">腰の重さ</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble2" id="trouble2-head" value="頭重感・頭痛" /><label for="trouble2-head">頭重感・頭痛</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble2" id="trouble2-eye" value="眼精疲労" /><label for="trouble2-eye">眼精疲労</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble2" id="trouble2-sleep" value="睡眠" /><label for="trouble2-sleep">睡眠</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble2" id="trouble2-fatigue" value="全身のだるさ" /><label for="trouble2-fatigue">全身のだるさ</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble2" id="trouble2-mood" value="気分の切り替え" /><label for="trouble2-mood">気分の切り替え</label></div>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <p class="subsection-title">第3優先</p>
+                    <div class="rank-wrap">
+                      <div class="rank-item"><input type="radio" name="trouble3" id="trouble3-shoulder" value="肩こり" /><label for="trouble3-shoulder">肩こり</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble3" id="trouble3-lowback" value="腰の重さ" /><label for="trouble3-lowback">腰の重さ</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble3" id="trouble3-head" value="頭重感・頭痛" /><label for="trouble3-head">頭重感・頭痛</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble3" id="trouble3-eye" value="眼精疲労" /><label for="trouble3-eye">眼精疲労</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble3" id="trouble3-sleep" value="睡眠" /><label for="trouble3-sleep">睡眠</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble3" id="trouble3-fatigue" value="全身のだるさ" /><label for="trouble3-fatigue">全身のだるさ</label></div>
+                      <div class="rank-item"><input type="radio" name="trouble3" id="trouble3-mood" value="気分の切り替え" /><label for="trouble3-mood">気分の切り替え</label></div>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="hint">同じ項目を複数順位で選べてしまう状態。実運用では重複不可ロジックを後から追加するとよい。</p>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <div class="label-row">
+                    <label>圧の好み</label>
+                    <span class="tag-optional">任意</span>
+                  </div>
+                  <div class="chip-wrap">
+                    <div class="chip"><input type="radio" name="pressure" id="pressure-soft" value="弱め" /><label for="pressure-soft">弱め</label></div>
+                    <div class="chip"><input type="radio" name="pressure" id="pressure-normal" value="ふつう" /><label for="pressure-normal">ふつう</label></div>
+                    <div class="chip"><input type="radio" name="pressure" id="pressure-strong" value="強め" /><label for="pressure-strong">強め</label></div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label>会話の好み</label>
+                    <span class="tag-optional">任意</span>
+                  </div>
+                  <div class="chip-wrap">
+                    <div class="chip"><input type="radio" name="conversation" id="conversation-chat" value="会話したい" /><label for="conversation-chat">会話したい</label></div>
+                    <div class="chip"><input type="radio" name="conversation" id="conversation-balance" value="必要な会話のみ" /><label for="conversation-balance">必要な会話のみ</label></div>
+                    <div class="chip"><input type="radio" name="conversation" id="conversation-quiet" value="静かに過ごしたい" /><label for="conversation-quiet">静かに過ごしたい</label></div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label>お急ぎですか？</label>
+                    <span class="tag-optional">任意</span>
+                  </div>
+                  <div class="chip-wrap">
+                    <div class="chip"><input type="radio" name="rush" id="rush-no" value="特に急ぎではない" /><label for="rush-no">特に急ぎではない</label></div>
+                    <div class="chip"><input type="radio" name="rush" id="rush-yes" value="急ぎ / 〜時までに出たい" /><label for="rush-yes">急ぎ / 〜時までに出たい</label></div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="occupation">生活スタイル / 職業</label>
+                    <span class="tag-optional">任意</span>
+                  </div>
+                  <select id="occupation" name="occupation">
+                    <option value="">選択してください</option>
+                    <option>PC作業が多い</option>
+                    <option>立ち仕事が多い</option>
+                    <option>座り仕事が多い</option>
+                    <option>移動が多い</option>
+                    <option>育児・家事中心</option>
+                    <option>不規則勤務</option>
+                    <option>その他 / 回答しない</option>
+                  </select>
+                </div>
+
+                <div class="field full">
+                  <div class="label-row">
+                    <label for="rush-note">補足メモ</label>
+                    <span class="tag-optional">任意</span>
+                  </div>
+                  <textarea
+                    id="rush-note"
+                    name="rushNote"
+                    placeholder="気になる部位、避けてほしいこと、急ぎの事情などがあればご記入ください。"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+        </form>
+
+        <aside class="sidebar">
+          <section class="card summary-box">
+            <h3>予約内容</h3>
+            <dl class="summary-list">
+              <div class="summary-row">
+                <dt>メニュー</dt>
+                <dd id="summary-menu">未選択</dd>
+              </div>
+              <div class="summary-row">
+                <dt>指名</dt>
+                <dd id="summary-nomination">指名なし</dd>
+              </div>
+              <div class="summary-row">
+                <dt>日時</dt>
+                <dd id="summary-slot">未選択</dd>
+              </div>
+              <div class="summary-row">
+                <dt>お名前</dt>
+                <dd id="summary-name">未入力</dd>
+              </div>
+              <div class="summary-row">
+                <dt>電話番号</dt>
+                <dd id="summary-phone">未入力</dd>
+              </div>
+              <div class="summary-row">
+                <dt>メール</dt>
+                <dd id="summary-email">未入力</dd>
+              </div>
+            </dl>
+
+            <div class="summary-note" id="bonus-note">
+              問診票は任意入力です。事前にご記入いただくことで、当日のご案内をよりスムーズに進められる想定です。
+            </div>
+
+            <button type="submit" form="reserve-form" class="btn btn-primary reserve-submit">
+              この内容で予約する
+            </button>
+          </section>
+
+          <section class="card summary-box">
+            <h3>ご予約前のご案内</h3>
+            <div class="notice-box">
+              急性のけが、強い炎症、医療機関での確認が望ましい症状がある場合は、
+              施術より先に受診をご案内する運用が適しています。<br /><br />
+              このページはデモ用のため、送信しても実際の予約登録は行われません。
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__copy">© ABC SALON. All Rights Reserved.</div>
+    </div>
+  </footer>
+
+  <div class="success-modal" id="success-modal" aria-hidden="true">
+    <div class="success-modal__panel">
+      <span class="success-modal__badge">RESERVATION COMPLETE</span>
+      <h3>ご予約ありがとうございます</h3>
+      <p id="success-text">
+        ご予約内容を受け付けました。実際の運用では、このあと確認メール送信・マイページ反映などに進む想定です。
+      </p>
+      <div class="success-modal__actions">
+        <a href="index.html" class="btn btn-outline">トップへ戻る</a>
+        <button type="button" class="btn btn-primary" id="close-success">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/reserve.js"></script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | マイページ</title>
+  <meta
+    name="description"
+    content="ABC SALONのマイページ。来店履歴、アフターフォロー、次回予約導線をまとめて確認できます。"
+  />
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/mypage.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo" aria-label="ABC SALON トップへ">
+        ABC SALON
+        <small>RELAXATION SALON</small>
+      </a>
+
+      <nav class="site-nav">
+        <a href="index.html#menu">メニュー＆料金</a>
+        <a href="index.html#first">初めての方へ</a>
+        <a href="index.html#access">アクセス</a>
+        <a href="reserve.html" class="btn btn-primary">予約する</a>
+        <a href="mypage.html" class="btn btn-outline">マイページ</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-dash">
+    <div class="hero-dash__inner">
+      <span class="hero-dash__eyebrow">member dashboard</span>
+
+      <div class="hero-dash__top">
+        <div>
+          <h1>こんにちは、<br>山田 花子さま</h1>
+          <p>
+            前回の施術内容、今週のアフターフォロー、次回予約の目安を
+            ひとつの画面で確認できる仮マイページです。<br>
+            「いま見るべきもの」が上に来る構成にしています。
+          </p>
+        </div>
+
+        <div class="notice-box">
+          直近の来店から <strong>5日目</strong>。今週は「睡眠の質」と「首肩の力み」をテーマに、
+          夜の過ごし方を少し整える想定です。<br><br>
+          次回予約の目安：<strong>あと1〜2週間以内</strong>（ダミー表示）
+        </div>
+      </div>
+
+      <div class="quick-summary">
+        <div class="quick-card">
+          <strong>last visit</strong>
+          <span>2026/04/13（月） 19:00</span>
+          <small>アロマ（脱衣）90分 / 指名なし</small>
+        </div>
+        <div class="quick-card">
+          <strong>today's focus</strong>
+          <span>睡眠の質 / 首肩の力み</span>
+          <small>寝る前5分のケアを案内中</small>
+        </div>
+        <div class="quick-card">
+          <strong>next step</strong>
+          <span>次回予約を検討</span>
+          <small>前回と同じコースで再予約可能</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="tab-nav-wrap">
+    <nav class="tab-nav" id="tab-nav">
+      <a href="#dashboard" class="is-active">ダッシュボード</a>
+      <a href="#history">来店履歴</a>
+      <a href="#follow">アフターフォロー</a>
+      <a href="#reserve-guide">次回予約</a>
+    </nav>
+  </div>
+
+  <main>
+    <section class="section" id="dashboard">
+      <div class="container">
+        <div class="dashboard-grid">
+          <div class="stack">
+            <article class="card">
+              <div class="card__head">
+                <h2>今週のフォロー</h2>
+                <p>「読むだけ」ではなく、今日の体感を軽く記録できるようにした仮UIです。</p>
+              </div>
+              <div class="card__body">
+                <div class="today-focus">
+                  <div class="focus-message">
+                    <span class="focus-badge">TODAY'S MESSAGE</span>
+                    <h3>
+                      今週は、眠る直前に頑張りすぎず、<br>
+                      首肩の力が抜ける時間を少しだけ増やしてみましょう。
+                    </h3>
+                    <p>
+                      前回は首肩〜肩甲帯の緊張と、睡眠の浅さにつながりそうな疲労感が見られた想定です。
+                      今夜は「深く整える」よりも、「少し力が抜けた状態で眠る」ことを優先してみてください。
+                    </p>
+                  </div>
+
+                  <div class="mini-actions">
+                    <div class="mini-action">
+                      <strong>今日の5分ケア</strong>
+                      <p>首の前側をゆるめる呼吸＋肩をすくめて落とす動きを5回。</p>
+                    </div>
+                    <div class="mini-action">
+                      <strong>今夜の過ごし方</strong>
+                      <p>就寝前30〜60分は、強い光と長時間のスマホを少し控える想定。</p>
+                    </div>
+                    <div class="mini-action">
+                      <strong>補足</strong>
+                      <p>「ちゃんとやる」より「少しでもやれた」で十分、という見せ方を想定。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card__head">
+                <h2>今日のチェック</h2>
+                <p>ワンタップで入力できる軽い記録。能動的な参加感を出すための仮実装です。</p>
+              </div>
+              <div class="card__body">
+                <div class="check-grid">
+                  <div class="check-card">
+                    <h4>睡眠</h4>
+                    <div class="chip-group">
+                      <div class="chip-item">
+                        <input type="radio" name="sleep-check" id="sleep-good" value="よく眠れた">
+                        <label for="sleep-good">よく眠れた</label>
+                      </div>
+                      <div class="chip-item">
+                        <input type="radio" name="sleep-check" id="sleep-normal" value="ふつう">
+                        <label for="sleep-normal">ふつう</label>
+                      </div>
+                      <div class="chip-item">
+                        <input type="radio" name="sleep-check" id="sleep-light" value="浅かった">
+                        <label for="sleep-light">浅かった</label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="check-card">
+                    <h4>今日の体感</h4>
+                    <div class="chip-group">
+                      <div class="chip-item">
+                        <input type="radio" name="body-check" id="body-light" value="軽い">
+                        <label for="body-light">軽い</label>
+                      </div>
+                      <div class="chip-item">
+                        <input type="radio" name="body-check" id="body-normal" value="ふつう">
+                        <label for="body-normal">ふつう</label>
+                      </div>
+                      <div class="chip-item">
+                        <input type="radio" name="body-check" id="body-heavy" value="まだ重い">
+                        <label for="body-heavy">まだ重い</label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="check-card">
+                    <h4>5分ケア</h4>
+                    <div class="chip-group">
+                      <div class="chip-item">
+                        <input type="radio" name="care-check" id="care-done" value="できた">
+                        <label for="care-done">できた</label>
+                      </div>
+                      <div class="chip-item">
+                        <input type="radio" name="care-check" id="care-little" value="少しできた">
+                        <label for="care-little">少しできた</label>
+                      </div>
+                      <div class="chip-item">
+                        <input type="radio" name="care-check" id="care-no" value="できなかった">
+                        <label for="care-no">できなかった</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="check-note" id="check-note">
+                  今日の状態を軽く残しておくと、次回までのフォロー内容や見せ方を調整しやすい想定です。
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <aside class="sidebar">
+            <section class="card summary-box">
+              <h3>会員情報サマリー</h3>
+              <dl class="summary-list">
+                <div class="summary-row">
+                  <dt>会員名</dt>
+                  <dd>山田 花子さま</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>会員状態</dt>
+                  <dd><span class="status-badge">ACTIVE MEMBER</span></dd>
+                </div>
+                <div class="summary-row">
+                  <dt>前回施術</dt>
+                  <dd>アロマ（脱衣）90分 / 2026/04/13 19:00</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>次回目安</dt>
+                  <dd>1〜2週間以内（ダミー表示）</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>今週テーマ</dt>
+                  <dd>睡眠の質 / 首肩の力み</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="card summary-box">
+              <h3>次にやること</h3>
+              <div class="notice-box">
+                1. 今週のフォローを確認する<br>
+                2. 今日の状態をワンタップで記録する<br>
+                3. 前回からの間隔を見て次回予約を検討する
+              </div>
+              <a href="reserve.html" class="btn btn-primary sidebar-cta">
+                予約ページへ
+              </a>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="history">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">visit history</span>
+          <h2 class="section-title">来店履歴</h2>
+          <p class="section-desc">
+            カレンダーと一覧を両方配置。日付クリックで、その日の詳細モーダルが開く仮実装です。
+          </p>
+        </div>
+
+        <article class="card">
+          <div class="card__body">
+            <div class="calendar-layout">
+              <div>
+                <div class="calendar-head">
+                  <h3>2026年4月</h3>
+                  <div class="calendar-meta">来店日をクリックすると詳細を表示</div>
+                </div>
+
+                <div class="calendar-grid" id="calendar-grid">
+                  <div class="calendar-weekday">日</div>
+                  <div class="calendar-weekday">月</div>
+                  <div class="calendar-weekday">火</div>
+                  <div class="calendar-weekday">水</div>
+                  <div class="calendar-weekday">木</div>
+                  <div class="calendar-weekday">金</div>
+                  <div class="calendar-weekday">土</div>
+                </div>
+              </div>
+
+              <div class="history-list">
+                <div class="history-item">
+                  <div class="history-date">
+                    <strong>2026/04/13（月）</strong>
+                    <span>19:00 来店</span>
+                  </div>
+                  <div class="history-main">
+                    <strong>アロマ（脱衣）90分</strong>
+                    <p>肩こり / 眼精疲労 / 睡眠の浅さ。首肩〜肩甲帯の緊張が強めだった想定。</p>
+                  </div>
+                  <button class="btn btn-outline visit-detail-btn" data-visit-id="visit-20260413">詳細を見る</button>
+                </div>
+
+                <div class="history-item">
+                  <div class="history-date">
+                    <strong>2026/03/28（土）</strong>
+                    <span>14:00 来店</span>
+                  </div>
+                  <div class="history-main">
+                    <strong>アロマ以外（着衣）60分</strong>
+                    <p>腰の重さ / 全身のだるさ。仕事疲れが蓄積していた想定。</p>
+                  </div>
+                  <button class="btn btn-outline visit-detail-btn" data-visit-id="visit-20260328">詳細を見る</button>
+                </div>
+
+                <div class="history-item">
+                  <div class="history-date">
+                    <strong>2026/03/10（火）</strong>
+                    <span>18:30 来店</span>
+                  </div>
+                  <div class="history-main">
+                    <strong>アロマ（脱衣）120分</strong>
+                    <p>全身のだるさ / 気分の切り替えにくさ。睡眠不足傾向もヒアリングした想定。</p>
+                  </div>
+                  <button class="btn btn-outline visit-detail-btn" data-visit-id="visit-20260310">詳細を見る</button>
+                </div>
+
+                <div class="history-item">
+                  <div class="history-date">
+                    <strong>2026/02/18（水）</strong>
+                    <span>12:00 来店</span>
+                  </div>
+                  <div class="history-main">
+                    <strong>アロマ以外（着衣）30分</strong>
+                    <p>首肩のクイックケア。PC作業による眼精疲労が強かった想定。</p>
+                  </div>
+                  <button class="btn btn-outline visit-detail-btn" data-visit-id="visit-20260218">詳細を見る</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="follow">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">after follow</span>
+          <h2 class="section-title">アフターフォロー</h2>
+          <p class="section-desc">
+            最新フォローを上に、配信履歴を下に配置。個別向けに見えるが、テンプレ拡張しやすい設計を想定。
+          </p>
+        </div>
+
+        <article class="card">
+          <div class="card__body">
+            <div class="follow-grid">
+              <div>
+                <div class="follow-feature">
+                  <h3>最新のフォロー：来店5日目</h3>
+                  <p>
+                    今週は「眠ろうと頑張る」よりも、寝る前の緊張を少し減らすことを意識してみましょう。
+                    首肩の力が抜けると、呼吸が入りやすくなり、結果として眠りに入りやすくなる想定です。
+                  </p>
+                </div>
+
+                <div class="follow-list">
+                  <button type="button" class="follow-item follow-detail-btn" data-follow-id="follow-1">
+                    <div class="follow-date">04/14 来店翌日</div>
+                    <div class="follow-body">
+                      <strong>昨日の状態の振り返り</strong>
+                      <p>首肩まわりの緊張と、睡眠の浅さにつながりそうな疲労感についての案内。</p>
+                    </div>
+                  </button>
+
+                  <button type="button" class="follow-item follow-detail-btn" data-follow-id="follow-2">
+                    <div class="follow-date">04/15 2日目</div>
+                    <div class="follow-body">
+                      <strong>寝る前3分の呼吸</strong>
+                      <p>深くやるより、肩の力を抜く感覚を優先する軽い呼吸案内。</p>
+                    </div>
+                  </button>
+
+                  <button type="button" class="follow-item follow-detail-btn" data-follow-id="follow-3">
+                    <div class="follow-date">04/16 3日目</div>
+                    <div class="follow-body">
+                      <strong>首肩の5分ケア</strong>
+                      <p>肩をすくめて落とす、首前側をやさしくゆるめる想定のセルフケア。</p>
+                    </div>
+                  </button>
+
+                  <button type="button" class="follow-item follow-detail-btn" data-follow-id="follow-4">
+                    <div class="follow-date">04/17 4日目</div>
+                    <div class="follow-body">
+                      <strong>夜のスマホ時間の見直し</strong>
+                      <p>睡眠への入り口をなだらかにするための、行動環境の案内。</p>
+                    </div>
+                  </button>
+
+                  <button type="button" class="follow-item follow-detail-btn" data-follow-id="follow-5">
+                    <div class="follow-date">04/18 5日目</div>
+                    <div class="follow-body">
+                      <strong>今週のまとめ</strong>
+                      <p>1日5分だけでも続けられれば十分、というメッセージの想定。</p>
+                    </div>
+                  </button>
+
+                  <button type="button" class="follow-item follow-detail-btn" data-follow-id="follow-6">
+                    <div class="follow-date">04/21 2週目</div>
+                    <div class="follow-body">
+                      <strong>先週どうだったかの確認</strong>
+                      <p>続けやすかったものだけ残し、少しだけ強度を上げる提案の想定。</p>
+                    </div>
+                  </button>
+
+                  <button type="button" class="follow-item follow-detail-btn" data-follow-id="follow-7">
+                    <div class="follow-date">04/28 3週目</div>
+                    <div class="follow-body">
+                      <strong>睡眠と疲れの再確認</strong>
+                      <p>前回施術との間隔も踏まえ、次回予約を自然に意識させる想定。</p>
+                    </div>
+                  </button>
+
+                  <button type="button" class="follow-item follow-detail-btn" data-follow-id="follow-8">
+                    <div class="follow-date">05/05 4週目</div>
+                    <div class="follow-body">
+                      <strong>次回の整えるタイミング</strong>
+                      <p>「メンテナンスも自分への投資」という見せ方の最終案内。</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <aside class="follow-side">
+                <div class="side-box">
+                  <h4>配信頻度の想定</h4>
+                  <p>翌日〜1週間は毎日、その後2〜4週目は週1回程度の接点を想定。</p>
+                </div>
+                <div class="side-box">
+                  <h4>動画連携の将来拡張</h4>
+                  <p>各配信に「1日5分動画」を添付し、実施記録と紐づける拡張を想定。</p>
+                </div>
+                <div class="side-box">
+                  <h4>睡眠領域との相性</h4>
+                  <p>食事・運動より負荷感が低く、リラク導線とも親和性が高いテーマとして配置。</p>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="reserve-guide">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">next reservation</span>
+          <h2 class="section-title">次回予約</h2>
+          <p class="section-desc">
+            営業感を強く出しすぎず、「前回の続き」として自然に提案する見せ方を想定しています。
+          </p>
+        </div>
+
+        <div class="reserve-cards">
+          <article class="reserve-card">
+            <h3>前回と同じ内容で予約</h3>
+            <p>
+              アロマ（脱衣）90分をベースに、そのまま予約ページへ進む想定。
+              本実装では会員情報・前回メニューを反映可能です。
+            </p>
+            <a href="reserve.html" class="btn btn-primary">前回と同じ内容で予約</a>
+          </article>
+
+          <article class="reserve-card">
+            <h3>おすすめコースで予約</h3>
+            <p>
+              睡眠と首肩の緊張がテーマのため、次回は90分〜120分を候補として提案する想定です。
+            </p>
+            <a href="reserve.html" class="btn btn-outline">おすすめコースを見る</a>
+          </article>
+
+          <article class="reserve-card">
+            <h3>空き枠から選ぶ</h3>
+            <p>
+              日時優先で予約したい方向け。空き枠一覧へ進み、都合のよい時間から選ぶ導線です。
+            </p>
+            <a href="reserve.html" class="btn btn-outline">空き枠を見る</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__copy">© ABC SALON. All Rights Reserved.</div>
+    </div>
+  </footer>
+
+  <div class="modal" id="detail-modal" aria-hidden="true">
+    <div class="modal__panel">
+      <span class="modal__badge" id="modal-badge">DETAIL</span>
+      <h3 id="modal-title">詳細タイトル</h3>
+      <p id="modal-lead">詳細のリード文</p>
+
+      <div class="modal-info" id="modal-info"></div>
+
+      <div class="modal-actions">
+        <a href="reserve.html" class="btn btn-primary">この流れで予約する</a>
+        <button type="button" class="btn btn-outline" id="close-modal">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/mypage.js"></script>
+</body>
+</html>
