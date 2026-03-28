@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | メールアドレスの確認</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo" aria-label="ABC SALON トップへ">
+        ABC SALON
+        <small>RELAXATION SALON</small>
+      </a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card verify-card">
+      <div class="auth-card__head">
+        <span class="auth-eyebrow">email verification</span>
+        <div class="verify-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+        </div>
+        <h1 class="auth-title">メールをご確認ください</h1>
+        <p class="auth-desc">
+          <strong id="verify-email-addr" class="verify-email-text"></strong><br>
+          に確認メールを送信しました。
+        </p>
+      </div>
+
+      <div class="verify-steps">
+        <div class="verify-step">
+          <span class="verify-step__num">1</span>
+          <span class="verify-step__text">受信ボックスを開く</span>
+        </div>
+        <div class="verify-step">
+          <span class="verify-step__num">2</span>
+          <span class="verify-step__text">「ABC SALON」からのメールを確認</span>
+        </div>
+        <div class="verify-step">
+          <span class="verify-step__num">3</span>
+          <span class="verify-step__text">メール内の「確認リンク」をクリック</span>
+        </div>
+      </div>
+
+      <p class="verify-note">
+        ※ リンクの有効期限は <strong>30分</strong> です。<br>
+        ※ メールが届かない場合は迷惑メールフォルダをご確認ください。
+      </p>
+
+      <!-- 再送信 -->
+      <div class="verify-resend">
+        <p class="verify-resend__label">メールが届かない場合</p>
+        <button type="button" class="btn btn-outline btn-full" id="resend-btn">
+          確認メールを再送信する
+        </button>
+        <div class="form-alert" id="resend-alert" hidden></div>
+      </div>
+
+      <div class="auth-footer">
+        <p><a href="index.html">← トップへ戻る</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // URLパラメータからメールアドレスを表示
+    const params = new URLSearchParams(location.search);
+    const emailAddr = params.get('email') || '';
+    if (emailAddr) {
+      document.getElementById('verify-email-addr').textContent = emailAddr;
+    }
+
+    // 再送信ボタン
+    const resendBtn = document.getElementById('resend-btn');
+    const resendAlert = document.getElementById('resend-alert');
+
+    resendBtn.addEventListener('click', async () => {
+      if (!emailAddr) return;
+      resendBtn.disabled = true;
+      resendBtn.textContent = '送信中...';
+      resendAlert.hidden = true;
+
+      try {
+        const res = await fetch('http://localhost:8000/api/auth/resend-verification/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login_email: emailAddr }),
+        });
+        const data = await res.json();
+
+        resendAlert.textContent = res.ok
+          ? data.message
+          : (data.error || '送信に失敗しました');
+        resendAlert.className = `form-alert ${res.ok ? 'is-success' : 'is-error'}`;
+        resendAlert.hidden = false;
+
+        if (res.ok) {
+          // 60秒間再送信ボタンを無効化
+          let sec = 60;
+          const timer = setInterval(() => {
+            sec--;
+            resendBtn.textContent = `再送信（${sec}秒後に再度送信可能）`;
+            if (sec <= 0) {
+              clearInterval(timer);
+              resendBtn.textContent = '確認メールを再送信する';
+              resendBtn.disabled = false;
+            }
+          }, 1000);
+          return; // finally の再有効化をスキップ
+        }
+      } catch {
+        resendAlert.textContent = 'サーバーに接続できませんでした。';
+        resendAlert.className = 'form-alert is-error';
+        resendAlert.hidden = false;
+      }
+
+      resendBtn.disabled = false;
+      resendBtn.textContent = '確認メールを再送信する';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | メール確認完了</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo" aria-label="ABC SALON トップへ">
+        ABC SALON
+        <small>RELAXATION SALON</small>
+      </a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card verify-card" id="result-card">
+
+      <!-- ローディング -->
+      <div id="state-loading" class="verify-state" style="display:flex;">
+        <div class="verify-spinner" aria-label="確認中"></div>
+        <p class="verify-state__text">確認中です。しばらくお待ちください…</p>
+      </div>
+
+      <!-- 成功 -->
+      <div id="state-success" class="verify-state" style="display:none;">
+        <div class="verify-icon verify-icon--success" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <span class="auth-eyebrow">registration complete</span>
+        <h1 class="auth-title">本登録が完了しました</h1>
+        <p class="auth-desc" id="success-name"></p>
+        <p class="auth-desc">ご登録ありがとうございます。<br>以下のボタンからログインしてください。</p>
+        <a href="login.html" class="btn btn-primary btn-full" style="margin-top: 24px; display: flex;">
+          ログインへ進む
+        </a>
+      </div>
+
+      <!-- エラー -->
+      <div id="state-error" class="verify-state" style="display:none;">
+        <div class="verify-icon verify-icon--error" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <span class="auth-eyebrow">error</span>
+        <h1 class="auth-title">確認できませんでした</h1>
+        <p class="auth-desc" id="error-message"></p>
+        <div class="auth-footer" style="margin-top: 24px;">
+          <p><a href="signup.html">新規登録へ</a></p>
+          <p><a href="index.html">← トップへ戻る</a></p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    (async () => {
+      const params = new URLSearchParams(location.search);
+      const token = params.get('token') || '';
+
+      const showState = (id) => {
+        document.getElementById('state-loading').style.display = 'none';
+        document.getElementById('state-success').style.display = 'none';
+        document.getElementById('state-error').style.display   = 'none';
+        document.getElementById(id).style.display = 'flex';
+      };
+
+      if (!token) {
+        document.getElementById('error-message').textContent = '確認リンクが無効です。メールに記載されたリンクを再度ご確認ください。';
+        showState('state-error');
+        return;
+      }
+
+      // 10秒でタイムアウト
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+
+      try {
+        const res = await fetch(
+          `http://localhost:8000/api/auth/verify-email/?token=${encodeURIComponent(token)}`,
+          { signal: controller.signal }
+        );
+        clearTimeout(timer);
+        const data = await res.json();
+
+        if (res.ok) {
+          const nameEl = document.getElementById('success-name');
+          if (data.name) {
+            nameEl.textContent = `${data.name} 様`;
+          } else {
+            nameEl.remove();
+          }
+          showState('state-success');
+        } else {
+          document.getElementById('error-message').textContent = data.error || '確認に失敗しました。';
+          showState('state-error');
+        }
+      } catch (err) {
+        clearTimeout(timer);
+        document.getElementById('error-message').textContent =
+          err.name === 'AbortError'
+            ? 'タイムアウトしました。サーバーが起動しているか確認してください。'
+            : 'サーバーに接続できませんでした。しばらくしてから再度お試しください。';
+        showState('state-error');
+      }
+    })();
+  </script>
+</body>
+</html>

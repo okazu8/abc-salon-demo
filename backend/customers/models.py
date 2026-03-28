@@ -1,3 +1,4 @@
+import uuid
 from django.db import models
 
 
@@ -32,6 +33,27 @@ class Customer(models.Model):
         return f'{self.last_name} {self.first_name}'
 
 
+class CustomerOTP(models.Model):
+    """ログイン用ワンタイムパスワード"""
+    customer = models.ForeignKey(
+        Customer,
+        on_delete=models.CASCADE,
+        related_name='otps',
+        verbose_name='顧客'
+    )
+    code = models.CharField(max_length=6, verbose_name='OTPコード')
+    expires_at = models.DateTimeField(verbose_name='有効期限')
+    is_used = models.BooleanField(default=False, verbose_name='使用済み')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'customer_otp'
+        verbose_name = 'OTP'
+
+    def __str__(self):
+        return f'{self.customer} - {self.code}'
+
+
 class CustomerAuth(models.Model):
     """顧客認証情報"""
     auth_id = models.BigAutoField(primary_key=True)
@@ -54,3 +76,24 @@ class CustomerAuth(models.Model):
 
     def __str__(self):
         return self.login_email
+
+
+class CustomerEmailVerification(models.Model):
+    """メールアドレス確認トークン（本登録用）"""
+    customer = models.ForeignKey(
+        Customer,
+        on_delete=models.CASCADE,
+        related_name='email_verifications',
+        verbose_name='顧客',
+    )
+    token = models.UUIDField(default=uuid.uuid4, unique=True, verbose_name='トークン')
+    expires_at = models.DateTimeField(verbose_name='有効期限')
+    is_used = models.BooleanField(default=False, verbose_name='使用済み')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'customer_email_verification'
+        verbose_name = 'メール確認トークン'
+
+    def __str__(self):
+        return f'{self.customer} - {self.token}'

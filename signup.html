@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | 新規登録</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo" aria-label="ABC SALON トップへ">
+        ABC SALON
+        <small>RELAXATION SALON</small>
+      </a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="auth-card__head">
+        <span class="auth-eyebrow">new member</span>
+        <h1 class="auth-title">新規登録</h1>
+        <p class="auth-desc">会員登録して予約履歴・お知らせを確認しましょう</p>
+      </div>
+
+      <form class="auth-form" id="signup-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="last-name">姓</label>
+            <input type="text" id="last-name" name="last_name" placeholder="山田" required autocomplete="family-name" />
+            <span class="field-error" id="last-name-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="first-name">名</label>
+            <input type="text" id="first-name" name="first_name" placeholder="花子" required autocomplete="given-name" />
+            <span class="field-error" id="first-name-error"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signup-email">メールアドレス</label>
+          <input
+            type="email"
+            id="signup-email"
+            name="email"
+            placeholder="example@email.com"
+            required
+            autocomplete="email"
+          />
+          <span class="field-error" id="signup-email-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="signup-password">パスワード</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="signup-password"
+              name="password"
+              placeholder="8文字以上"
+              required
+              autocomplete="new-password"
+              minlength="8"
+            />
+            <button type="button" class="toggle-pw" aria-label="パスワードを表示">👁</button>
+          </div>
+          <span class="field-error" id="signup-password-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="signup-password-confirm">パスワード確認</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="signup-password-confirm"
+              name="password_confirm"
+              placeholder="もう一度入力"
+              required
+              autocomplete="new-password"
+            />
+            <button type="button" class="toggle-pw" aria-label="パスワードを表示">👁</button>
+          </div>
+          <span class="field-error" id="signup-password-confirm-error"></span>
+        </div>
+
+        <div class="form-alert" id="signup-alert" hidden></div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="signup-btn">
+          登録する
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p>すでに会員の方は <a href="login.html">ログイン</a></p>
+        <p><a href="index.html">← トップへ戻る</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -12,6 +12,52 @@
   <link rel="stylesheet" href="css/mypage.css" />
 </head>
 <body>
+<script>
+  // DOMがすでに読み込み済みかどうかに関わらず名前を表示するユーティリティ
+  function setCustomerName(name) {
+    const update = () => {
+      document.querySelectorAll('#customer-name').forEach(el => {
+        el.textContent = name;
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', update);
+    } else {
+      update();
+    }
+  }
+
+  (async () => {
+    const token = localStorage.getItem('auth_token');
+    if (!token) {
+      location.replace('login.html');
+      return;
+    }
+
+    // DB上の顧客が存在するかサーバーで確認
+    try {
+      const res = await fetch('http://localhost:8000/api/auth/me/', {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        // 顧客が削除済み or トークン期限切れ → ローカルを消してログインへ
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('customer_name');
+        location.replace('login.html');
+        return;
+      }
+      const data = await res.json();
+      if (data.name) {
+        localStorage.setItem('customer_name', data.name);
+        setCustomerName(data.name);
+      }
+    } catch {
+      // サーバー接続不可の場合はローカルのキャッシュ名前で表示継続
+      const name = localStorage.getItem('customer_name') || '';
+      if (name) setCustomerName(name);
+    }
+  })();
+</script>
   <header class="site-header">
     <div class="site-header__inner">
       <a href="index.html" class="site-logo" aria-label="ABC SALON トップへ">
@@ -35,7 +81,7 @@
 
       <div class="hero-dash__top">
         <div>
-          <h1>こんにちは、<br>山田 花子さま</h1>
+          <h1>こんにちは、<br><span id="customer-name">ゲスト</span>さま</h1>
           <p>
             前回の施術内容、今週のアフターフォロー、次回予約の目安を
             ひとつの画面で確認できる仮マイページです。<br>
@@ -196,7 +242,7 @@
               <dl class="summary-list">
                 <div class="summary-row">
                   <dt>会員名</dt>
-                  <dd>山田 花子さま</dd>
+                  <dd><br><span id="customer-name">ゲスト</span>さま</dd>
                 </div>
                 <div class="summary-row">
                   <dt>会員状態</dt>
