@@ -256,3 +256,83 @@ document.querySelectorAll(".chart-back").forEach((btn) => {
 });
 
 renderInitialResult();
+
+// ── menu & price セクション動的描画 ──────────────────────────
+const API_BASE = 'http://localhost:8000/api';
+
+function formatPrice(price) {
+  return '¥' + price.toLocaleString();
+}
+
+function buildMenuTable(groups) {
+  const rows = [];
+
+  groups.forEach((group) => {
+    group.plans.forEach((plan, i) => {
+      const isFirst = i === 0;
+      const rowspan = group.plans.length;
+      const typeCell = isFirst
+        ? `<td class="course-cell" rowspan="${rowspan}">${group.treatment_type_label}</td>`
+        : '';
+      const star = plan.is_recommended ? '<span class="recommend">⭐</span>' : '';
+
+      rows.push(`
+        <tr>
+          ${typeCell}
+          <td>${plan.plan_name}</td>
+          <td>${plan.duration_minute}分</td>
+          <td>${formatPrice(plan.normal_price)}</td>
+          <td>${formatPrice(plan.first_visit_price)}</td>
+          <td>${formatPrice(plan.subscriber_price)}</td>
+          <td class="recommend">${star}</td>
+        </tr>
+      `);
+    });
+  });
+
+  return `
+    <article class="price-block">
+      <div class="price-block__body">
+        <div class="price-table-wrap">
+          <table class="price-table">
+            <thead>
+              <tr>
+                <th>施術種別</th>
+                <th>メニュー</th>
+                <th>時間</th>
+                <th>通常価格</th>
+                <th>初回価格</th>
+                <th>会員価格</th>
+                <th>おすすめ</th>
+              </tr>
+            </thead>
+            <tbody>${rows.join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+async function loadMenuPriceSection() {
+  const container = document.getElementById('menu-price-section');
+  if (!container) return;
+
+  try {
+    const res = await fetch(`${API_BASE}/masters/plans/`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    if (!data.groups || data.groups.length === 0) {
+      container.innerHTML = '<p class="price-loading">現在表示できるメニューがありません。</p>';
+      return;
+    }
+
+    container.innerHTML = buildMenuTable(data.groups);
+  } catch (e) {
+    console.warn('メニュー取得に失敗しました:', e);
+    container.innerHTML = '<p class="price-loading">メニュー情報を取得できませんでした。</p>';
+  }
+}
+
+loadMenuPriceSection();
