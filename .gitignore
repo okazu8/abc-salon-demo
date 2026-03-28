@@ -21,3 +21,10 @@ node_modules/
 .env.local
 .env.*
 .venv
+
+# DB
+db.sqlite3
+
+# pathon
+__pycache__/
+*.pyc
