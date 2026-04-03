@@ -34,10 +34,6 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       予約一覧
     </button>
-    <button class="staff-tab" data-tab="treatment">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-      施術記録
-    </button>
     <button class="staff-tab" data-tab="shift">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       シフト確認
@@ -74,62 +70,114 @@
       </div>
     </section>
 
-    <!-- ─── タブ: 施術記録 ─── -->
-    <section class="staff-panel" id="tab-treatment">
-      <div class="staff-panel__inner staff-panel__inner--narrow">
-        <div class="staff-section-head">
-          <h2>施術記録入力</h2>
-          <p class="staff-section-sub">施術完了後に入力してください</p>
+    <!-- ─── タブ: シフト確認 ─── -->
+    <section class="staff-panel" id="tab-shift">
+      <div class="shift-container">
+
+        <!-- コントロールバー -->
+        <div class="shift-controls-bar">
+          <div class="shift-view-toggle">
+            <button class="shift-view-btn active" data-view="day">日</button>
+            <button class="shift-view-btn" data-view="week">週</button>
+            <button class="shift-view-btn" data-view="month">月</button>
+          </div>
+          <div class="shift-nav-group">
+            <button class="cal-nav-btn" id="shift-prev">&#8249;</button>
+            <span id="shift-date-label" class="shift-date-label"></span>
+            <button class="cal-nav-btn" id="shift-next">&#8250;</button>
+            <button class="btn btn-outline btn-sm" id="shift-today-btn">今日</button>
+          </div>
+          <div class="shift-legend">
+            <span class="shift-legend-dot" style="background:#c4a882"></span>田村
+            <span class="shift-legend-dot" style="background:#6b9e6b"></span>中島
+            <span class="shift-legend-dot" style="background:#7b8fc4"></span>松本
+          </div>
         </div>
 
-        <form class="staff-form" id="treatment-form" novalidate>
-          <!-- 顧客選択 -->
+        <!-- ── 日別タイムテーブル ── -->
+        <div class="shift-view active" id="shift-view-day">
+          <div class="tt-wrap" id="tt-wrap"><!-- JSで描画 --></div>
+        </div>
+
+        <!-- ── 週別 ── -->
+        <div class="shift-view" id="shift-view-week">
+          <div class="shift-table-wrap">
+            <table class="shift-table">
+              <thead id="shift-week-thead"></thead>
+              <tbody id="shift-week-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── 月別 ── -->
+        <div class="shift-view" id="shift-view-month">
+          <div class="shift-month-wrap" id="shift-month-wrap"></div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ─── 予約詳細モーダル ─── -->
+  <div class="staff-modal-overlay" id="modal-overlay" hidden>
+    <div class="staff-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="staff-modal__head">
+        <h3 id="modal-title">予約詳細</h3>
+        <button class="modal-close-btn" id="modal-close" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="staff-modal__body" id="modal-body"></div>
+      <div class="staff-modal__foot">
+        <button class="btn btn-outline" id="modal-close-btn">閉じる</button>
+        <button class="btn btn-primary" id="modal-to-record">施術記録を入力</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── 施術記録モーダル ─── -->
+  <div class="staff-modal-overlay" id="treatment-modal-overlay" hidden>
+    <div class="staff-modal treatment-modal-wide" role="dialog" aria-modal="true">
+      <div class="staff-modal__head">
+        <div>
+          <h3>施術記録入力</h3>
+          <p class="staff-section-sub" id="treatment-modal-sub"></p>
+        </div>
+        <button class="modal-close-btn" id="treatment-modal-close" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="staff-modal__body">
+        <form class="staff-form staff-form--modal" id="treatment-form" novalidate>
+
+          <!-- 顧客（自動入力・読み取り専用） -->
           <div class="staff-form-group">
             <label>顧客</label>
-            <select id="tr-customer">
-              <option value="">顧客を選択</option>
-              <option value="1">山田 花子（#C001）</option>
-              <option value="2">田中 美咲（#C002）</option>
-              <option value="3">佐藤 綾子（#C003）</option>
-              <option value="4">鈴木 由美（#C004）</option>
-            </select>
+            <input type="text" id="tr-customer-name" class="tr-readonly" readonly placeholder="予約から自動入力" />
           </div>
 
           <!-- 施術日時 -->
           <div class="staff-form-row">
             <div class="staff-form-group">
               <label>施術日</label>
-              <input type="date" id="tr-date" />
+              <input type="date" id="tr-date" class="tr-readonly" readonly />
             </div>
             <div class="staff-form-group">
               <label>開始時刻</label>
-              <input type="time" id="tr-start" value="10:00" />
+              <input type="time" id="tr-start" class="tr-readonly" readonly />
             </div>
           </div>
 
-          <!-- コース -->
-          <div class="staff-form-group">
-            <label>施術コース</label>
-            <select id="tr-course">
-              <option value="">コースを選択</option>
-              <option>アロマ（全身）60分</option>
-              <option>アロマ（全身）90分</option>
-              <option>アロマ（脱衣）90分</option>
-              <option>アロマ（脱衣）120分</option>
-              <option>ヘッドスパ 45分</option>
-              <option>フット＋ヘッド 60分</option>
-            </select>
-          </div>
-
-          <!-- 担当スタッフ -->
-          <div class="staff-form-group">
-            <label>担当スタッフ</label>
-            <select id="tr-staff">
-              <option value="">担当を選択</option>
-              <option>田村 さくら</option>
-              <option>中島 あかね</option>
-              <option>松本 ゆり</option>
-            </select>
+          <!-- コース（自動入力） -->
+          <div class="staff-form-row">
+            <div class="staff-form-group">
+              <label>施術コース</label>
+              <input type="text" id="tr-course" class="tr-readonly" readonly placeholder="予約から自動入力" />
+            </div>
+            <div class="staff-form-group">
+              <label>担当スタッフ</label>
+              <input type="text" id="tr-staff" class="tr-readonly" readonly placeholder="予約から自動入力" />
+            </div>
           </div>
 
           <!-- 当日の体調 -->
@@ -197,74 +245,10 @@
           <div class="form-alert" id="tr-alert" hidden></div>
 
           <div class="staff-form-actions">
-            <button type="reset" class="btn btn-outline">リセット</button>
+            <button type="button" class="btn btn-outline" id="treatment-modal-reset">リセット</button>
             <button type="submit" class="btn btn-primary">記録を保存</button>
           </div>
         </form>
-      </div>
-    </section>
-
-    <!-- ─── タブ: シフト確認 ─── -->
-    <section class="staff-panel" id="tab-shift">
-      <div class="shift-container">
-
-        <!-- コントロールバー -->
-        <div class="shift-controls-bar">
-          <div class="shift-view-toggle">
-            <button class="shift-view-btn active" data-view="day">日</button>
-            <button class="shift-view-btn" data-view="week">週</button>
-            <button class="shift-view-btn" data-view="month">月</button>
-          </div>
-          <div class="shift-nav-group">
-            <button class="cal-nav-btn" id="shift-prev">&#8249;</button>
-            <span id="shift-date-label" class="shift-date-label"></span>
-            <button class="cal-nav-btn" id="shift-next">&#8250;</button>
-            <button class="btn btn-outline btn-sm" id="shift-today-btn">今日</button>
-          </div>
-          <div class="shift-legend">
-            <span class="shift-legend-dot" style="background:#c4a882"></span>田村
-            <span class="shift-legend-dot" style="background:#6b9e6b"></span>中島
-            <span class="shift-legend-dot" style="background:#7b8fc4"></span>松本
-          </div>
-        </div>
-
-        <!-- ── 日別タイムテーブル ── -->
-        <div class="shift-view active" id="shift-view-day">
-          <div class="tt-wrap" id="tt-wrap"><!-- JSで描画 --></div>
-        </div>
-
-        <!-- ── 週別 ── -->
-        <div class="shift-view" id="shift-view-week">
-          <div class="shift-table-wrap">
-            <table class="shift-table">
-              <thead id="shift-week-thead"></thead>
-              <tbody id="shift-week-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- ── 月別 ── -->
-        <div class="shift-view" id="shift-view-month">
-          <div class="shift-month-wrap" id="shift-month-wrap"></div>
-        </div>
-
-      </div>
-    </section>
-  </div>
-
-  <!-- ─── 予約詳細モーダル ─── -->
-  <div class="staff-modal-overlay" id="modal-overlay" hidden>
-    <div class="staff-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="staff-modal__head">
-        <h3 id="modal-title">予約詳細</h3>
-        <button class="modal-close-btn" id="modal-close" aria-label="閉じる">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <div class="staff-modal__body" id="modal-body"></div>
-      <div class="staff-modal__foot">
-        <button class="btn btn-outline" id="modal-close-btn">閉じる</button>
-        <button class="btn btn-primary" id="modal-to-record">施術記録を入力</button>
       </div>
     </div>
   </div>

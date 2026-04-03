@@ -267,13 +267,7 @@ function initModal() {
 
   document.getElementById('modal-to-record').addEventListener('click', () => {
     closeModal();
-    // 施術記録タブに切り替え＋顧客を選択状態に
-    document.querySelector('[data-tab="treatment"]').click();
-    if (currentResv) {
-      // 日付・顧客をプリセット（ダミー）
-      document.getElementById('tr-date').value = currentResv.date;
-      document.getElementById('tr-start').value = currentResv.time;
-    }
+    if (currentResv) openTreatmentModal(currentResv);
   });
 }
 
@@ -305,11 +299,22 @@ function closeModal() {
 }
 
 /* ─────────────────────────────────────────
-   施術記録フォーム
+   施術記録モーダル
 ───────────────────────────────────────── */
 function initTreatmentForm() {
-  // 本日の日付をデフォルト設定
-  document.getElementById('tr-date').value = new Date().toISOString().slice(0, 10);
+  const overlay = document.getElementById('treatment-modal-overlay');
+
+  // 閉じるボタン・背景クリック
+  document.getElementById('treatment-modal-close').addEventListener('click', closeTreatmentModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeTreatmentModal(); });
+
+  // リセットボタン（フォームのreset + スター初期化）
+  document.getElementById('treatment-modal-reset').addEventListener('click', () => {
+    document.getElementById('treatment-form').reset();
+    document.getElementById('tr-rating').value = '0';
+    document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+    document.getElementById('tr-alert').hidden = true;
+  });
 
   // スター評価
   const stars    = document.querySelectorAll('.star');
@@ -325,7 +330,6 @@ function initTreatmentForm() {
       stars.forEach(s => s.classList.toggle('active', Number(s.dataset.val) <= val));
     });
   });
-
   document.getElementById('star-rating').addEventListener('mouseleave', () => {
     const val = Number(ratingEl.value);
     stars.forEach(s => s.classList.toggle('active', Number(s.dataset.val) <= val));
@@ -338,8 +342,37 @@ function initTreatmentForm() {
     alertEl.textContent = '✓ 施術記録を保存しました（ダミー）';
     alertEl.className = 'form-alert is-success';
     alertEl.hidden = false;
-    setTimeout(() => { alertEl.hidden = true; }, 3000);
+    setTimeout(() => {
+      alertEl.hidden = true;
+      closeTreatmentModal();
+    }, 2000);
   });
+}
+
+function openTreatmentModal(resv) {
+  // 予約情報をオートフィル
+  document.getElementById('tr-customer-name').value = resv.name;
+  document.getElementById('tr-date').value           = resv.date;
+  document.getElementById('tr-start').value          = resv.time;
+  document.getElementById('tr-course').value         = resv.course;
+  document.getElementById('tr-staff').value          = resv.staff;
+  document.getElementById('treatment-modal-sub').textContent = `予約 #${resv.id} ／ ${resv.name} 様`;
+
+  // その他フィールドをリセット
+  document.getElementById('tr-memo').value    = '';
+  document.getElementById('tr-advice').value  = '';
+  document.getElementById('tr-rating').value  = '0';
+  document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.chip-check input').forEach(cb => cb.checked = false);
+  document.getElementById('tr-alert').hidden  = true;
+
+  document.getElementById('treatment-modal-overlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeTreatmentModal() {
+  document.getElementById('treatment-modal-overlay').hidden = true;
+  document.body.style.overflow = '';
 }
 
 /* ─────────────────────────────────────────

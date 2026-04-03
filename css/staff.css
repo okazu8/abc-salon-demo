@@ -948,6 +948,27 @@
   color: var(--accent-deep);
 }
 
+/* ── 施術記録モーダル ── */
+.treatment-modal-wide {
+  max-width: 680px;
+  max-height: 90vh;
+}
+
+.staff-form--modal {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.tr-readonly {
+  background: var(--bg) !important;
+  cursor: default;
+  font-weight: 600;
+  color: var(--accent-deep) !important;
+  border-color: transparent !important;
+}
+
 /* ── フォームアラート ── */
 .form-alert {
   padding: 12px 16px;
