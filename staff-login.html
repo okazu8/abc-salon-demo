@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | スタッフログイン</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/staff.css" />
+</head>
+<body class="staff-body">
+  <header class="staff-header">
+    <div class="staff-header__inner">
+      <span class="staff-logo">
+        ABC SALON
+        <small>STAFF PORTAL</small>
+      </span>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card staff-login-card">
+      <div class="auth-card__head">
+        <span class="auth-eyebrow">staff only</span>
+        <h1 class="auth-title">スタッフログイン</h1>
+        <p class="auth-desc">店舗コードとパスワードを入力してください</p>
+      </div>
+
+      <form class="auth-form" id="staff-login-form" novalidate>
+        <div class="form-group">
+          <label for="store-code">店舗コード</label>
+          <input
+            type="text"
+            id="store-code"
+            name="store_code"
+            placeholder="例：store001"
+            required
+            autocomplete="username"
+          />
+          <span class="field-error" id="store-code-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="staff-password">パスワード</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="staff-password"
+              name="password"
+              placeholder="パスワードを入力"
+              required
+              autocomplete="current-password"
+            />
+            <button type="button" class="toggle-pw" aria-label="パスワードを表示"></button>
+          </div>
+          <span class="field-error" id="staff-password-error"></span>
+        </div>
+
+        <div class="form-alert" id="staff-login-alert" hidden></div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="staff-login-btn">
+          ログイン
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p><a href="index.html">← お客様向けトップへ</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script>
+    'use strict';
+    const DUMMY_STORE_CODE = 'store001';
+    const DUMMY_PASSWORD   = 'password';
+
+    document.getElementById('staff-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const alert   = document.getElementById('staff-login-alert');
+      const btn     = document.getElementById('staff-login-btn');
+      const code    = document.getElementById('store-code').value.trim();
+      const pass    = document.getElementById('staff-password').value;
+
+      alert.hidden = true;
+
+      if (!code) {
+        document.getElementById('store-code-error').textContent = '店舗コードを入力してください';
+        return;
+      }
+      if (!pass) {
+        document.getElementById('staff-password-error').textContent = 'パスワードを入力してください';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '確認中...';
+
+      // ダミー認証（本番はAPIに置き換え）
+      setTimeout(() => {
+        if (code === DUMMY_STORE_CODE && pass === DUMMY_PASSWORD) {
+          sessionStorage.setItem('staff_token', 'dummy-staff-token');
+          sessionStorage.setItem('staff_store', code);
+          location.href = 'staff.html';
+        } else {
+          alert.textContent = '店舗コードまたはパスワードが正しくありません';
+          alert.className = 'form-alert is-error';
+          alert.hidden = false;
+          btn.disabled = false;
+          btn.textContent = 'ログイン';
+        }
+      }, 600);
+    });
+  </script>
+</body>
+</html>
