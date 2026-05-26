@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | サブスク登録</title>
+  <meta name="description" content="マイページからサブスクを登録するデモ導線です。商品説明と確認画面を表示します。" />
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/subscription-register.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo" aria-label="ABC SALON トップへ">
+        ABC SALON
+        <small>RELAXATION SALON</small>
+      </a>
+      <nav class="site-nav">
+        <a href="mypage.html" class="btn btn-outline">マイページへ戻る</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="subreg-hero">
+      <div class="container">
+        <span class="section-label">subscription register</span>
+        <h1 class="subreg-title">サブスク登録</h1>
+        <p class="subreg-lead">商品説明を確認した後、確認画面で内容をチェックして登録できます。決済フローはこのデモではスキップします。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container subreg-grid">
+        <article class="card subreg-card">
+          <h2>1. 商品説明（プラン選択）</h2>
+          <p class="subreg-note">プランを選択すると、右側の確認画面に反映されます。</p>
+          <div id="sub-plan-list" class="plan-list">
+            <p class="price-loading">読み込み中...</p>
+          </div>
+        </article>
+
+        <article class="card subreg-card">
+          <h2>2. 確認画面</h2>
+          <div id="confirm-panel" class="confirm-panel is-empty">
+            <p>左側でプランを選択してください。</p>
+          </div>
+          <div class="confirm-actions">
+            <button type="button" class="btn btn-primary" id="purchase-btn" disabled>この内容で登録する</button>
+            <a href="subscription.html" class="btn btn-outline">プラン比較ページを見る</a>
+          </div>
+          <p class="subreg-note">※ デモのため決済処理は行わず、登録のみ実行します。</p>
+          <p id="purchase-message" class="purchase-message"></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__copy">© ABC SALON. All Rights Reserved.</div>
+    </div>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/subscription-register.js"></script>
+</body>
+</html>

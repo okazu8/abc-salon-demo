@@ -97,3 +97,35 @@ class CustomerEmailVerification(models.Model):
 
     def __str__(self):
         return f'{self.customer} - {self.token}'
+
+
+class CustomerSubscription(models.Model):
+    """顧客サブスクリプション契約"""
+    subscription_id = models.BigAutoField(primary_key=True)
+    customer = models.ForeignKey(
+        Customer,
+        on_delete=models.CASCADE,
+        db_column='customer_id',
+        related_name='subscriptions',
+        verbose_name='顧客',
+    )
+    subscription_plan = models.ForeignKey(
+        'masters.SubscriptionPlanMaster',
+        on_delete=models.PROTECT,
+        db_column='subscription_plan_id',
+        related_name='customer_subscriptions',
+        verbose_name='サブスクプラン',
+    )
+    remaining_minutes = models.IntegerField(verbose_name='残り利用分')
+    activated_at = models.DateTimeField(verbose_name='契約開始日時')
+    expires_at = models.DateTimeField(verbose_name='契約終了日時')
+    status_code = models.CharField(max_length=20, default='active', verbose_name='契約状態')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'customer_subscription'
+        verbose_name = '顧客サブスク契約'
+
+    def __str__(self):
+        return f'{self.customer} - {self.subscription_plan}'

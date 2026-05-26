@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | 予約完了</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <style>
+    .complete-card {
+      max-width: 620px;
+    }
+    .complete-summary {
+      margin-top: 24px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.72);
+      display: grid;
+      gap: 10px;
+    }
+    .complete-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      padding-bottom: 10px;
+    }
+    .complete-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .complete-row dt {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .complete-row dd {
+      margin: 0;
+      font-weight: 600;
+      text-align: right;
+      color: var(--text);
+    }
+    .complete-actions {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .calendar-guide {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(196, 168, 130, 0.12);
+      border: 1px solid rgba(196, 168, 130, 0.28);
+      text-align: left;
+      color: var(--text);
+    }
+    .calendar-guide h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+    .calendar-guide p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.93rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo" aria-label="ABC SALON トップへ">
+        ABC SALON
+        <small>RELAXATION SALON</small>
+      </a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card verify-card complete-card">
+      <div class="verify-state" style="display:flex;">
+        <div class="verify-icon verify-icon--success" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <span class="auth-eyebrow">reservation complete</span>
+        <h1 class="auth-title">ご予約が完了しました</h1>
+        <p class="auth-desc" id="complete-message">確認メールを送信しました。</p>
+
+        <dl class="complete-summary" id="complete-summary">
+          <div class="complete-row">
+            <dt>予約番号</dt>
+            <dd id="complete-id">-</dd>
+          </div>
+          <div class="complete-row">
+            <dt>メニュー</dt>
+            <dd id="complete-menu">-</dd>
+          </div>
+          <div class="complete-row">
+            <dt>指名</dt>
+            <dd id="complete-nomination">-</dd>
+          </div>
+          <div class="complete-row">
+            <dt>日時</dt>
+            <dd id="complete-slot">-</dd>
+          </div>
+        </dl>
+
+        <section class="calendar-guide" id="calendar-guide">
+          <h2>予約をカレンダーに入れるには</h2>
+          <p>
+            Googleカレンダーをお使いの方は「Googleカレンダーに追加」を押してください。<br>
+            iPhoneのカレンダー・Outlookなどをご利用の方は「Apple/Outlook用の予定を保存」を押すと、そのまま予定として取り込めます。
+          </p>
+        </section>
+
+        <div class="complete-actions">
+          <a href="#" target="_blank" rel="noopener" class="btn btn-primary btn-full" id="complete-google-link" hidden>Googleカレンダーに追加</a>
+          <a href="#" class="btn btn-outline btn-full" id="complete-ics-link" hidden>Apple/Outlook用の予定を保存</a>
+          <a href="mypage.html" class="btn btn-outline btn-full">マイページへ</a>
+          <a href="index.html" class="btn btn-outline btn-full">トップへ戻る</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/reserve-complete.js"></script>
+</body>
+</html>

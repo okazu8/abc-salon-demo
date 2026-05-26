@@ -72,6 +72,73 @@
   border-top: 4px solid var(--accent-deep);
 }
 
+.login-mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.login-mode-btn {
+  border: none;
+  background: var(--accent-deep);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+
+.login-mode-btn--staff {
+  font-size: 0.95rem;
+}
+
+.login-mode-btn--manager {
+  font-size: 0.82rem;
+}
+
+.login-mode-btn.is-active {
+  background: var(--accent-deep);
+  color: #fff;
+}
+
+.login-mode-link {
+  margin-left: auto;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.login-mode-link:hover {
+  color: var(--accent-deep);
+}
+
+.login-mode-link.is-active {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+.login-mode-note {
+  margin: 0 0 20px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.manager-login-hint {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
 /* ── タブナビ ── */
 .staff-tab-nav {
   background: #fff;
@@ -367,6 +434,7 @@
 .status--pending    { background: #fff8e8; color: #9a7c20; }
 .status--done       { background: var(--accent-soft); color: var(--muted); }
 .status--cancelled  { background: #fdf0f0; color: var(--danger); }
+.status--unprocessed{ background: #ffe9e9; color: #b42318; }
 
 .staff-empty {
   text-align: center;

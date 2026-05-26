@@ -375,6 +375,16 @@ table.price-table {
   font-size: 0.9rem;
 }
 
+.subscription-block .price-block__head {
+  background: linear-gradient(180deg, #f8f3ed 0%, #f3e8dc 100%);
+}
+
+.subscription-link-wrap {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .course-cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

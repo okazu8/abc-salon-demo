@@ -1,3 +1,4 @@
+import hashlib
 from django.db import models
 
 
@@ -5,8 +6,14 @@ class SubscriptionPlanMaster(models.Model):
     """サブスクリプションプランマスタ"""
     subscription_plan_id = models.BigAutoField(primary_key=True)
     subscription_plan_name = models.CharField(max_length=100, verbose_name='プラン名')
+    # 施術種別は普通価格のものと合わせる（例: body, aroma, lymphなど）。サブスクプランは施術種別ごとに作成する想定。
+    treatment_type_code = models.CharField(max_length=20, verbose_name='施術種別')
+    description = models.TextField(verbose_name='プラン説明')
     monthly_fee = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='月額料金')
     monthly_time_limit_minute = models.IntegerField(verbose_name='月間利用制限（分）')
+    is_active = models.BooleanField(default=True, verbose_name='有効')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = 'subscription_plan_master'
@@ -46,6 +53,7 @@ class PlanMaster(models.Model):
     plan_id = models.BigAutoField(primary_key=True)
     TREATMENT_TYPE_CHOICES = [
         ('aroma', 'アロマ(脱衣)'),
+        ('body', '着衣ボディ'),
         ('lymph', 'リンパ'),
         ('facial', 'フェイシャル'),
         ('head', 'ヘッド'),
@@ -84,3 +92,26 @@ class OptionMaster(models.Model):
 
     def __str__(self):
         return self.option_name
+
+
+class StoreStaffAccount(models.Model):
+    """スタッフポータルのログインアカウント（店舗単位）"""
+    store_staff_account_id = models.BigAutoField(primary_key=True)
+    store_code = models.CharField(max_length=50, unique=True, verbose_name='店舗コード')
+    display_name = models.CharField(max_length=100, verbose_name='店舗名／表示名')
+    password_hash = models.CharField(max_length=255, verbose_name='パスワードハッシュ')
+    active_flag = models.BooleanField(default=True, verbose_name='有効フラグ')
+    last_login_at = models.DateTimeField(null=True, blank=True, verbose_name='最終ログイン')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'store_staff_account'
+        verbose_name = 'スタッフアカウント'
+
+    def __str__(self):
+        return f'{self.display_name} ({self.store_code})'
+
+    @staticmethod
+    def make_password_hash(password: str) -> str:
+        return hashlib.sha256(password.encode()).hexdigest()

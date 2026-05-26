@@ -27,6 +27,53 @@
     }
   }
 
+  function formatLastVisit(value) {
+    if (!value) return '未登録';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '未登録';
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${y}/${m}/${day} ${hh}:${mm}`;
+  }
+
+  function setLastVisit(lastVisitAt, planName) {
+    const lastVisitText = formatLastVisit(lastVisitAt);
+    const quickValue = document.getElementById('last-visit-value');
+    const quickMeta = document.getElementById('last-visit-meta');
+    const summary = document.getElementById('summary-last-visit');
+
+    if (quickValue) quickValue.textContent = lastVisitText;
+    if (quickMeta) quickMeta.textContent = planName ? planName : 'プラン情報なし';
+    if (summary) {
+      summary.textContent = planName ? `${planName} / ${lastVisitText}` : lastVisitText;
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('customer_name');
+    location.replace('login.html');
+  }
+
+  function bindLogoutButton() {
+    const update = () => {
+      const btn = document.getElementById('logout-btn');
+      if (!btn) return;
+      btn.addEventListener('click', logout);
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', update);
+    } else {
+      update();
+    }
+  }
+
+  bindLogoutButton();
+
   (async () => {
     const token = localStorage.getItem('auth_token');
     if (!token) {
@@ -51,10 +98,12 @@
         localStorage.setItem('customer_name', data.name);
         setCustomerName(data.name);
       }
+      setLastVisit(data.last_visit_at, data.last_visit_plan_name);
     } catch {
       // サーバー接続不可の場合はローカルのキャッシュ名前で表示継続
       const name = localStorage.getItem('customer_name') || '';
       if (name) setCustomerName(name);
+      setLastVisit(null, '');
     }
   })();
 </script>
@@ -71,6 +120,7 @@
         <a href="index.html#access">アクセス</a>
         <a href="reserve.html" class="btn btn-primary">予約する</a>
         <a href="mypage.html" class="btn btn-outline">マイページ</a>
+        <button type="button" class="btn btn-outline" id="logout-btn">ログアウト</button>
       </nav>
     </div>
   </header>
@@ -99,8 +149,8 @@
       <div class="quick-summary">
         <div class="quick-card">
           <strong>last visit</strong>
-          <span>2026/04/13（月） 19:00</span>
-          <small>アロマ（脱衣）90分 / 指名なし</small>
+          <span id="last-visit-value">読み込み中...</span>
+          <small id="last-visit-meta">読み込み中...</small>
         </div>
         <div class="quick-card">
           <strong>today's focus</strong>
@@ -109,8 +159,8 @@
         </div>
         <div class="quick-card">
           <strong>next step</strong>
-          <span>次回予約を検討</span>
-          <small>前回と同じコースで再予約可能</small>
+          <span id="next-step-main">読み込み中...</span>
+          <small id="next-step-sub">次回予約情報を取得しています</small>
         </div>
       </div>
     </div>
@@ -119,6 +169,7 @@
   <div class="tab-nav-wrap">
     <nav class="tab-nav" id="tab-nav">
       <a href="#dashboard" class="is-active">ダッシュボード</a>
+      <a href="#subscription-plan">サブスク</a>
       <a href="#history">来店履歴</a>
       <a href="#follow">アフターフォロー</a>
       <a href="#reserve-guide">次回予約</a>
@@ -250,7 +301,11 @@
                 </div>
                 <div class="summary-row">
                   <dt>前回施術</dt>
-                  <dd>アロマ（脱衣）90分 / 2026/04/13 19:00</dd>
+                  <dd id="summary-last-visit">読み込み中...</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>次回予約</dt>
+                  <dd id="summary-next-reservation">確認中...</dd>
                 </div>
                 <div class="summary-row">
                   <dt>次回目安</dt>
@@ -260,6 +315,10 @@
                   <dt>今週テーマ</dt>
                   <dd>睡眠の質 / 首肩の力み</dd>
                 </div>
+                <div class="summary-row">
+                  <dt>サブスク状況</dt>
+                  <dd id="summary-subscription">確認中...</dd>
+                </div>
               </dl>
             </section>
 
@@ -267,6 +326,7 @@
               <h3>次にやること</h3>
               <div class="notice-box">
                 1. 今週のフォローを確認する<br>
+                1.5. サブスクの残り分を確認する<br>
                 2. 今日の状態をワンタップで記録する<br>
                 3. 前回からの間隔を見て次回予約を検討する
               </div>
@@ -279,13 +339,50 @@
       </div>
     </section>
 
+    <section class="section" id="subscription-plan">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">subscription</span>
+          <h2 class="section-title">サブスクプラン</h2>
+          <p class="section-desc">
+            商品説明→確認画面→登録の流れで、決済処理はスキップしたデモ導線です。
+          </p>
+        </div>
+
+        <div class="reserve-cards">
+          <article class="reserve-card">
+            <h3>現在の契約状況</h3>
+            <p id="subscription-status-line">読み込み中...</p>
+            <p id="subscription-remaining-line">残り利用分: 読み込み中...</p>
+            <p id="subscription-expire-line">有効期限: 読み込み中...</p>
+          </article>
+
+          <article class="reserve-card">
+            <h3>サブスクを登録する</h3>
+            <p>
+              まず商品説明を確認し、次の画面で登録内容を確認してから購入確定できます。
+            </p>
+            <a href="subscription-register.html" class="btn btn-primary">サブスク登録へ進む</a>
+          </article>
+
+          <article class="reserve-card">
+            <h3>プラン詳細を見る</h3>
+            <p>
+              各プランの月額・利用分・通常価格換算との比較を確認できます。
+            </p>
+            <a href="subscription.html" class="btn btn-outline">サブスク説明ページへ</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="history">
       <div class="container">
         <div class="section-head">
           <span class="section-label">visit history</span>
           <h2 class="section-title">来店履歴</h2>
           <p class="section-desc">
-            カレンダーと一覧を両方配置。日付クリックで、その日の詳細モーダルが開く仮実装です。
+            カレンダーに来店履歴と来店予定を表示。日付クリックで予約内容の確認・キャンセルができます。
           </p>
         </div>
 
@@ -294,8 +391,12 @@
             <div class="calendar-layout">
               <div>
                 <div class="calendar-head">
-                  <h3>2026年4月</h3>
-                  <div class="calendar-meta">来店日をクリックすると詳細を表示</div>
+                  <button type="button" class="cal-nav-btn" id="cal-prev-month">&#8249;</button>
+                  <div class="calendar-head__center">
+                    <h3 id="calendar-month-label">2026年4月</h3>
+                    <div class="calendar-meta">来店日 / 来店予定日をクリックすると詳細を表示</div>
+                  </div>
+                  <button type="button" class="cal-nav-btn" id="cal-next-month">&#8250;</button>
                 </div>
 
                 <div class="calendar-grid" id="calendar-grid">
@@ -309,53 +410,12 @@
                 </div>
               </div>
 
-              <div class="history-list">
+              <div class="history-list" id="visit-history-list">
                 <div class="history-item">
-                  <div class="history-date">
-                    <strong>2026/04/13（月）</strong>
-                    <span>19:00 来店</span>
-                  </div>
                   <div class="history-main">
-                    <strong>アロマ（脱衣）90分</strong>
-                    <p>肩こり / 眼精疲労 / 睡眠の浅さ。首肩〜肩甲帯の緊張が強めだった想定。</p>
+                    <strong>来店履歴を読み込み中...</strong>
+                    <p>実データを取得しています。</p>
                   </div>
-                  <button class="btn btn-outline visit-detail-btn" data-visit-id="visit-20260413">詳細を見る</button>
-                </div>
-
-                <div class="history-item">
-                  <div class="history-date">
-                    <strong>2026/03/28（土）</strong>
-                    <span>14:00 来店</span>
-                  </div>
-                  <div class="history-main">
-                    <strong>アロマ以外（着衣）60分</strong>
-                    <p>腰の重さ / 全身のだるさ。仕事疲れが蓄積していた想定。</p>
-                  </div>
-                  <button class="btn btn-outline visit-detail-btn" data-visit-id="visit-20260328">詳細を見る</button>
-                </div>
-
-                <div class="history-item">
-                  <div class="history-date">
-                    <strong>2026/03/10（火）</strong>
-                    <span>18:30 来店</span>
-                  </div>
-                  <div class="history-main">
-                    <strong>アロマ（脱衣）120分</strong>
-                    <p>全身のだるさ / 気分の切り替えにくさ。睡眠不足傾向もヒアリングした想定。</p>
-                  </div>
-                  <button class="btn btn-outline visit-detail-btn" data-visit-id="visit-20260310">詳細を見る</button>
-                </div>
-
-                <div class="history-item">
-                  <div class="history-date">
-                    <strong>2026/02/18（水）</strong>
-                    <span>12:00 来店</span>
-                  </div>
-                  <div class="history-main">
-                    <strong>アロマ以外（着衣）30分</strong>
-                    <p>首肩のクイックケア。PC作業による眼精疲労が強かった想定。</p>
-                  </div>
-                  <button class="btn btn-outline visit-detail-btn" data-visit-id="visit-20260218">詳細を見る</button>
                 </div>
               </div>
             </div>
@@ -484,13 +544,11 @@
         </div>
 
         <div class="reserve-cards">
-          <article class="reserve-card">
-            <h3>前回と同じ内容で予約</h3>
-            <p>
-              アロマ（脱衣）90分をベースに、そのまま予約ページへ進む想定。
-              本実装では会員情報・前回メニューを反映可能です。
-            </p>
-            <a href="reserve.html" class="btn btn-primary">前回と同じ内容で予約</a>
+          <article class="reserve-card" id="next-reservation-card">
+            <h3>次回のご予約</h3>
+            <div id="next-reservation-info">
+              <p class="muted-text">読み込み中...</p>
+            </div>
           </article>
 
           <article class="reserve-card">
@@ -528,7 +586,8 @@
       <div class="modal-info" id="modal-info"></div>
 
       <div class="modal-actions">
-        <a href="reserve.html" class="btn btn-primary">この流れで予約する</a>
+        <a href="reserve.html" class="btn btn-primary" id="modal-reserve-link">この流れで予約する</a>
+        <button type="button" class="btn btn-outline btn-cancel-reservation" id="modal-cancel-reservation" style="display:none;">この予約をキャンセルする</button>
         <button type="button" class="btn btn-outline" id="close-modal">閉じる</button>
       </div>
     </div>

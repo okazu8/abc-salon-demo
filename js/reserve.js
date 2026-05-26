@@ -1,100 +1,62 @@
 "use strict";
 
+const API_BASE = "http://localhost:8000/api";
+const COMPLETE_STORAGE_KEY = "reservation_complete_payload";
+
+const availabilityCalendar = document.getElementById("availability-calendar");
+const calendarMonthLabel = document.getElementById("calendar-month-label");
+const calendarPrevMonthBtn = document.getElementById("calendar-prev-month");
+const calendarNextMonthBtn = document.getElementById("calendar-next-month");
+const selectedDateLabel = document.getElementById("selected-date-label");
+const selectedDateMeta = document.getElementById("selected-date-meta");
 const slotsWrap = document.getElementById("slots-wrap");
+const menuOptions = document.getElementById("menu-options");
+const menuNote = document.getElementById("menu-note");
 const staffNote = document.getElementById("staff-note");
+const nominationOptions = document.getElementById("nomination-options");
 const form = document.getElementById("reserve-form");
 const successModal = document.getElementById("success-modal");
 const closeSuccess = document.getElementById("close-success");
 const successText = document.getElementById("success-text");
+const googleCalendarLink = document.getElementById("google-calendar-link");
+const icsDownloadLink = document.getElementById("ics-download-link");
 
 const summaryMenu = document.getElementById("summary-menu");
 const summaryNomination = document.getElementById("summary-nomination");
 const summarySlot = document.getElementById("summary-slot");
-const summaryName = document.getElementById("summary-name");
-const summaryPhone = document.getElementById("summary-phone");
-const summaryEmail = document.getElementById("summary-email");
 const bonusNote = document.getElementById("bonus-note");
+let icsBlobUrl = "";
+let activeStaffs = [];
+let availabilityDays = [];
+let selectedAvailabilityDateKey = "";
+let visibleAvailabilityMonthKeys = [];
+let currentCalendarMonthKey = "";
 
-const postalCodeInput = document.getElementById("postal-code");
-const prefectureInput = document.getElementById("prefecture");
-const cityInput = document.getElementById("city");
-const addressLine1Input = document.getElementById("address-line1");
-const addressLine2Input = document.getElementById("address-line2");
-const addressLookupBtn = document.getElementById("address-lookup-btn");
-const postalCodeError = document.getElementById("postal-code-error");
+function goToCompletePage(payload) {
+  sessionStorage.setItem(COMPLETE_STORAGE_KEY, JSON.stringify(payload));
+  location.href = "reserve-complete.html";
+}
 
-const todaySlots = {
-  none: [
-    {
-      date: "4/18（金）",
-      meta: "最短でご案内しやすい日",
-      slots: [
-        { time: "12:00", available: true },
-        { time: "13:30", available: true },
-        { time: "15:00", available: false },
-        { time: "16:30", available: true }
-      ]
-    },
-    {
-      date: "4/19（土）",
-      meta: "午後に空きあり",
-      slots: [
-        { time: "11:00", available: false },
-        { time: "13:00", available: true },
-        { time: "15:30", available: true },
-        { time: "18:00", available: true }
-      ]
-    }
-  ],
-  staffA: [
-    {
-      date: "4/18（金）",
-      meta: "指名枠はやや少なめ",
-      slots: [
-        { time: "13:30", available: true },
-        { time: "15:30", available: false },
-        { time: "17:00", available: true },
-        { time: "19:00", available: true }
-      ]
-    },
-    {
-      date: "4/20（日）",
-      meta: "夕方に空きあり",
-      slots: [
-        { time: "12:00", available: false },
-        { time: "14:00", available: true },
-        { time: "16:00", available: true },
-        { time: "18:30", available: false }
-      ]
-    }
-  ],
-  staffB: [
-    {
-      date: "4/19（土）",
-      meta: "午後中心に空きあり",
-      slots: [
-        { time: "12:30", available: true },
-        { time: "14:30", available: true },
-        { time: "16:30", available: false },
-        { time: "19:00", available: true }
-      ]
-    },
-    {
-      date: "4/21（月）",
-      meta: "比較的ゆとりあり",
-      slots: [
-        { time: "11:30", available: true },
-        { time: "13:30", available: true },
-        { time: "15:30", available: true },
-        { time: "17:30", available: false }
-      ]
-    }
-  ]
+const SLOT_TEMPLATES = {
+  none: ["11:00", "13:00", "15:30", "18:00"],
+  staffA: ["13:30", "15:30", "17:00", "19:00"],
+  staffB: ["12:30", "14:30", "16:30", "19:00"],
+  defaultStaff: ["12:00", "14:00", "16:00", "18:30"],
 };
+
+function getSelectedNominationInput() {
+  return document.querySelector('input[name="nomination"]:checked');
+}
 
 function getSelectedValue(name) {
   const checked = document.querySelector(`input[name="${name}"]:checked`);
   return checked ? checked.value : "";
+}
+
+function getSelectedNominatedStaffId() {
+  const checked = getSelectedNominationInput();
+  if (!checked) return "";
+  return checked.dataset.staffId || "";
 }
 
 function getSelectedSlotValue() {
@@ -102,152 +64,493 @@ function getSelectedSlotValue() {
   return checked ? checked.value : "";
 }
 
-function normalizePostalCode(value) {
-  return value.replace(/[^\d]/g, "").slice(0, 7);
+function getSelectedSlotLabel() {
+  const checked = document.querySelector('input[name="slotTime"]:checked');
+  if (!checked) return "";
+  return checked.dataset.label || checked.value;
 }
 
-function formatPostalCode(value) {
-  const digits = normalizePostalCode(value);
-  if (digits.length <= 3) return digits;
-  return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+function getSelectedAvailabilityDay() {
+  return availabilityDays.find((day) => day.key === selectedAvailabilityDateKey) || null;
 }
 
-function setPostalError(message = "") {
-  postalCodeError.textContent = message;
+function addDays(baseDate, offset) {
+  const next = new Date(baseDate);
+  next.setDate(baseDate.getDate() + offset);
+  return next;
 }
 
-function getFullAddress() {
-  return [
-    prefectureInput.value.trim(),
-    cityInput.value.trim(),
-    addressLine1Input.value.trim(),
-    addressLine2Input.value.trim()
-  ].filter(Boolean).join(" ");
+function getWeekdayJa(date) {
+  return ["日", "月", "火", "水", "木", "金", "土"][date.getDay()];
 }
 
-async function lookupAddressByPostalCode() {
-  const zipcode = normalizePostalCode(postalCodeInput.value);
+function getWeekdayJaMondayStart(index) {
+  return ["月", "火", "水", "木", "金", "土", "日"][index];
+}
 
-  if (zipcode.length !== 7) {
-    setPostalError("郵便番号は7桁で入力してください。");
-    postalCodeInput.focus();
+function formatCalendarKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function formatMonthKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function parseMonthKey(monthKey) {
+  const [year, month] = String(monthKey).split("-").map(Number);
+  return { year, month };
+}
+
+function formatMonthLabel(monthKey) {
+  const { year, month } = parseMonthKey(monthKey);
+  return `${year}年${month}月`;
+}
+
+function formatReservationDate(date) {
+  return `${date.getMonth() + 1}/${date.getDate()}（${getWeekdayJa(date)}）`;
+}
+
+function getAvailabilityConfig() {
+  const selectedStaffId = getSelectedNominatedStaffId();
+  if (!selectedStaffId || !activeStaffs.length) {
+    return { key: "none", staffIndex: -1 };
+  }
+
+  const staffIndex = activeStaffs.findIndex((staff) => String(staff.staff_id) === String(selectedStaffId));
+  if (staffIndex === 0) return { key: "staffA", staffIndex };
+  if (staffIndex === 1) return { key: "staffB", staffIndex };
+  return { key: "defaultStaff", staffIndex };
+}
+
+function getAvailabilityStatus(availableCount) {
+  if (availableCount <= 0) return "closed";
+  if (availableCount <= 2) return "few";
+  return "open";
+}
+
+function getAvailabilityMeta(status, availableCount) {
+  if (status === "closed") return "この日は空きがありません";
+  if (status === "few") return `残り ${availableCount} 枠`;
+  return `${availableCount} 枠から選べます`;
+}
+
+function buildAvailabilityDays() {
+  const baseDate = new Date();
+  baseDate.setHours(0, 0, 0, 0);
+
+  const { key, staffIndex } = getAvailabilityConfig();
+  const template = SLOT_TEMPLATES[key] || SLOT_TEMPLATES.defaultStaff;
+  const offsetSeed = staffIndex >= 0 ? staffIndex + 1 : 0;
+
+  return Array.from({ length: 30 }, (_, offset) => {
+    const date = addDays(baseDate, offset);
+    const weekday = date.getDay();
+    const closedBase = key === "none"
+      ? ((offset + 2) % 6 === 0)
+      : ((offset + offsetSeed) % 5 === 2 || (weekday === 1 && (offset + offsetSeed) % 2 === 0));
+
+    const slots = template.map((time, index) => {
+      const isAvailable = !closedBase && ((offset + index + offsetSeed + weekday) % 4 !== 1);
+      return { time, available: isAvailable };
+    });
+
+    const availableCount = slots.filter((slot) => slot.available).length;
+    const status = getAvailabilityStatus(availableCount);
+
+    return {
+      key: formatCalendarKey(date),
+      monthKey: formatMonthKey(date),
+      date,
+      label: formatReservationDate(date),
+      slots,
+      availableCount,
+      status,
+      meta: getAvailabilityMeta(status, availableCount),
+    };
+  });
+}
+
+function getStatusMark(status) {
+  if (status === "open") return "○";
+  if (status === "few") return "△";
+  return "×";
+}
+
+function getOpenSelectableDay(monthKey = currentCalendarMonthKey) {
+  return availabilityDays.find((day) => day.monthKey === monthKey && day.status !== "closed")
+    || availabilityDays.find((day) => day.status !== "closed")
+    || null;
+}
+
+function renderAvailabilityCalendarMonth() {
+  if (!availabilityCalendar) return;
+  if (!visibleAvailabilityMonthKeys.length) {
+    availabilityCalendar.innerHTML = "";
     return;
   }
 
-  setPostalError("");
-  addressLookupBtn.disabled = true;
-  addressLookupBtn.textContent = "検索中...";
+  if (!currentCalendarMonthKey || !visibleAvailabilityMonthKeys.includes(currentCalendarMonthKey)) {
+    currentCalendarMonthKey = visibleAvailabilityMonthKeys[0];
+  }
+
+  const { year, month } = parseMonthKey(currentCalendarMonthKey);
+  const firstDay = new Date(year, month - 1, 1);
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const mondayOffset = (firstDay.getDay() + 6) % 7;
+
+  if (calendarMonthLabel) {
+    calendarMonthLabel.textContent = formatMonthLabel(currentCalendarMonthKey);
+  }
+
+  if (calendarPrevMonthBtn) {
+    calendarPrevMonthBtn.disabled = visibleAvailabilityMonthKeys.indexOf(currentCalendarMonthKey) <= 0;
+  }
+  if (calendarNextMonthBtn) {
+    calendarNextMonthBtn.disabled = visibleAvailabilityMonthKeys.indexOf(currentCalendarMonthKey) >= visibleAvailabilityMonthKeys.length - 1;
+  }
+
+  const cells = [];
+  for (let i = 0; i < mondayOffset; i += 1) {
+    cells.push('<div class="calendar-day-cell is-empty" aria-hidden="true"></div>');
+  }
+
+  for (let dayNum = 1; dayNum <= daysInMonth; dayNum += 1) {
+    const date = new Date(year, month - 1, dayNum);
+    const dateKey = formatCalendarKey(date);
+    const dayData = availabilityDays.find((day) => day.key === dateKey);
+    const isToday = formatCalendarKey(new Date()) === dateKey;
+    const weekday = date.getDay();
+    const weekdayClass = weekday === 0 ? "is-sun" : weekday === 6 ? "is-sat" : "";
+
+    if (!dayData) {
+      cells.push(`
+        <div class="calendar-day-cell">
+          <div class="calendar-day-card is-out-of-range ${weekdayClass} ${isToday ? "is-today" : ""}" aria-disabled="true">
+            <div class="calendar-day-card__top">
+              <div class="calendar-day-card__date">
+                <span class="calendar-day-card__month">${month}月</span>
+                <span class="calendar-day-card__num">${dayNum}</span>
+                <span class="calendar-day-card__weekday">${getWeekdayJa(date)}</span>
+              </div>
+            </div>
+            <div class="calendar-day-card__meta">対象外</div>
+          </div>
+        </div>
+      `);
+      continue;
+    }
+
+    const mark = getStatusMark(dayData.status);
+    const isDisabled = dayData.status === "closed";
+    const selectedClass = dayData.key === selectedAvailabilityDateKey ? "is-selected" : "";
+
+    cells.push(`
+      <div class="calendar-day-cell">
+        <button
+          type="button"
+          class="calendar-day-card ${selectedClass} ${isDisabled ? "is-closed" : ""} ${weekdayClass} ${isToday ? "is-today" : ""}"
+          data-date-key="${dayData.key}"
+          ${isDisabled ? "disabled" : ""}
+        >
+          <div class="calendar-day-card__top">
+            <div class="calendar-day-card__date">
+              <span class="calendar-day-card__month">${month}月</span>
+              <span class="calendar-day-card__num">${dayNum}</span>
+              <span class="calendar-day-card__weekday">${getWeekdayJa(date)}</span>
+            </div>
+            <span class="calendar-day-card__mark is-${dayData.status}">${mark}</span>
+          </div>
+          <div class="calendar-day-card__meta">${dayData.meta}</div>
+        </button>
+      </div>
+    `);
+  }
+
+  availabilityCalendar.innerHTML = cells.join("");
+
+  availabilityCalendar.querySelectorAll(".calendar-day-card[data-date-key]").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedAvailabilityDateKey = button.dataset.dateKey || "";
+      renderAvailabilityCalendarMonth();
+      renderSlotsForSelectedDay();
+      updateSummary();
+    });
+  });
+}
+
+function renderSlotsForSelectedDay() {
+  if (!slotsWrap) return;
+
+  const selectedDay = getSelectedAvailabilityDay();
+  if (!selectedDay) {
+    slotsWrap.innerHTML = '<div class="slots-empty">日付を選ぶと、その日の予約可能時間がここに表示されます。</div>';
+    if (selectedDateLabel) selectedDateLabel.textContent = "日付を選択してください";
+    if (selectedDateMeta) selectedDateMeta.textContent = "直近30日間の空き状況を表示しています";
+    return;
+  }
+
+  if (selectedDateLabel) selectedDateLabel.textContent = `${selectedDay.label}`;
+  if (selectedDateMeta) {
+    selectedDateMeta.textContent = selectedDay.status === "closed"
+      ? "この日は予約可能な枠がありません"
+      : "希望の時間帯を選択してください";
+  }
+
+  const slotsHtml = selectedDay.slots.map((slot, slotIndex) => {
+    const id = `slot-${selectedDay.key}-${slotIndex}`;
+    const value = `${selectedDay.key} ${slot.time}`;
+    const label = `${selectedDay.label} ${slot.time}`;
+
+    if (!slot.available) {
+      return `
+        <div class="slot-card is-disabled">
+          <input type="radio" name="slotTime" id="${id}" disabled />
+          <label for="${id}">
+            <span class="slot-time">${slot.time}</span>
+            <span class="slot-state">受付終了</span>
+          </label>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="slot-card">
+        <input type="radio" name="slotTime" id="${id}" value="${value}" data-label="${label}" />
+        <label for="${id}">
+          <span class="slot-time">${slot.time}</span>
+          <span class="slot-state">予約可能</span>
+        </label>
+      </div>
+    `;
+  }).join("");
+
+  slotsWrap.innerHTML = `
+    <div class="slots-day">
+      <div class="slots-day__head">
+        <div class="slots-day__date">${selectedDay.label}</div>
+        <div class="slots-day__meta">${selectedDay.meta}</div>
+      </div>
+      <div class="slots-grid">${slotsHtml}</div>
+    </div>
+  `;
+
+  document.querySelectorAll('input[name="slotTime"]').forEach((input) => {
+    input.addEventListener("change", updateSummary);
+  });
+}
+
+function renderNominationOptions(staffs) {
+  if (!nominationOptions) return;
+
+  const cards = [
+    `
+      <div class="choice-card">
+        <input type="radio" name="nomination" id="nomi-none" value="指名なし" data-staff-id="" checked />
+        <label for="nomi-none">
+          <span class="choice-title">指名なし</span>
+          <span class="choice-desc">担当を広く選べるため、予約枠を見つけやすいです</span>
+        </label>
+      </div>
+    `
+  ];
+
+  staffs.forEach((staff) => {
+    const id = `nomi-staff-${staff.staff_id}`;
+    const fee = Number(staff.nomination_fee || 0);
+    const feeLabel = fee > 0 ? `指名料 ¥${fee.toLocaleString()}` : "指名料なし";
+    const desc = [feeLabel, staff.employment_type_label].filter(Boolean).join(" / ");
+    cards.push(`
+      <div class="choice-card">
+        <input
+          type="radio"
+          name="nomination"
+          id="${id}"
+          value="${staff.name}（指名）"
+          data-staff-id="${staff.staff_id}"
+        />
+        <label for="${id}">
+          <span class="choice-title">${staff.name}</span>
+          <span class="choice-desc">${desc}</span>
+        </label>
+      </div>
+    `);
+  });
+
+  nominationOptions.innerHTML = cards.join("");
+}
+
+function renderMenuOptions(groups) {
+  if (!menuOptions) return;
+
+  let cardIndex = 0;
+  const sections = [];
+
+  groups.forEach((group, groupIndex) => {
+    const typeLabel = group.treatment_type_label || group.treatment_type_code || "プラン";
+    const isOpen = groupIndex === 0;
+    const cards = (group.plans || []).map((plan) => {
+      const id = `menu-plan-${plan.plan_id}`;
+      const value = `${plan.plan_name} ${plan.duration_minute}分 / ¥${Number(plan.normal_price || 0).toLocaleString()}`;
+      const isFirst = cardIndex === 0;
+      cardIndex += 1;
+      return `
+        <div class="choice-card">
+          <input type="radio" name="menuCourse" id="${id}" value="${value}" ${isFirst ? "checked" : ""} />
+          <label for="${id}">
+            <span class="choice-title">${plan.plan_name}</span>
+            <span class="choice-desc">${plan.duration_minute}分 / 通常 ¥${Number(plan.normal_price || 0).toLocaleString()}</span>
+          </label>
+        </div>`;
+    }).join("");
+
+    sections.push(`
+      <div class="menu-accordion ${isOpen ? "is-open" : ""}">
+        <button type="button" class="menu-accordion__head">
+          <span class="menu-accordion__label">${typeLabel}</span>
+          <span class="menu-accordion__arrow"></span>
+        </button>
+        <div class="menu-accordion__body">
+          <div class="choice-grid choice-grid--2">${cards}</div>
+        </div>
+      </div>`);
+  });
+
+  menuOptions.innerHTML = sections.join("");
+
+  // accordion toggle
+  menuOptions.querySelectorAll(".menu-accordion__head").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const acc = btn.closest(".menu-accordion");
+      const isOpen = acc.classList.toggle("is-open");
+      // close siblings
+      acc.parentElement.querySelectorAll(".menu-accordion").forEach((sibling) => {
+        if (sibling !== acc) sibling.classList.remove("is-open");
+      });
+    });
+  });
+}
+
+async function loadMenuOptions() {
+  if (!menuOptions) return;
 
   try {
-    const response = await fetch(`https://zipcloud.ibsnet.co.jp/api/search?zipcode=${zipcode}`);
-    const data = await response.json();
+    const res = await fetch(`${API_BASE}/masters/plans/`);
+    if (!res.ok) throw new Error("menu fetch failed");
 
-    if (!response.ok || data.status !== 200) {
-      throw new Error(data.message || "住所検索に失敗しました。");
+    const data = await res.json();
+    const groups = Array.isArray(data.groups) ? data.groups : [];
+    renderMenuOptions(groups);
+
+    if (menuNote) {
+      menuNote.textContent = groups.length
+        ? "メニューはプランマスタの実データから表示しています。"
+        : "現在表示できるメニューがありません。";
     }
-
-    if (!data.results || !data.results.length) {
-      setPostalError("該当する住所が見つかりませんでした。");
-      return;
+  } catch {
+    menuOptions.innerHTML = "";
+    if (menuNote) {
+      menuNote.textContent = "メニュー情報の取得に失敗しました。時間をおいて再度お試しください。";
     }
+  }
+}
 
-    const result = data.results[0];
-    prefectureInput.value = result.address1 || "";
-    cityInput.value = `${result.address2 || ""}${result.address3 || ""}`;
-    postalCodeInput.value = formatPostalCode(zipcode);
+async function loadStaffOptions() {
+  if (!nominationOptions) return;
 
-    if (!addressLine1Input.value.trim()) {
-      addressLine1Input.focus();
+  try {
+    const res = await fetch(`${API_BASE}/masters/staffs/`);
+    if (!res.ok) throw new Error("staff fetch failed");
+
+    const data = await res.json();
+    activeStaffs = Array.isArray(data.staffs) ? data.staffs : [];
+    renderNominationOptions(activeStaffs);
+
+    if (staffNote) {
+      staffNote.textContent = activeStaffs.length
+        ? "ご希望のセラピストを実際の在籍スタッフから選択できます。"
+        : "現在選択可能なセラピスト情報がありません。";
     }
+  } catch {
+    activeStaffs = [];
+    renderNominationOptions([]);
+    if (staffNote) {
+      staffNote.textContent = "セラピスト情報の取得に失敗しました。指名なしでご利用ください。";
+    }
+  }
+}
 
-    updateSummary();
-  } catch (error) {
-    setPostalError("住所の自動取得に失敗しました。時間をおいて再度お試しください。");
-    console.error(error);
-  } finally {
-    addressLookupBtn.disabled = false;
-    addressLookupBtn.textContent = "住所検索";
+async function prefillCustomerFromSession() {
+  const token = localStorage.getItem("auth_token") || "";
+  if (!token) {
+    alert("この予約フローはログインが必要です。マイページログイン後にご利用ください。");
+    location.href = "login.html";
   }
 }
 
 function renderSlots() {
   const nomination = getSelectedValue("nomination");
-  let key = "none";
+  availabilityDays = buildAvailabilityDays();
+  visibleAvailabilityMonthKeys = [...new Set(availabilityDays.map((day) => day.monthKey))];
 
-  if (nomination.includes("A")) key = "staffA";
-  if (nomination.includes("B")) key = "staffB";
+  if (!currentCalendarMonthKey || !visibleAvailabilityMonthKeys.includes(currentCalendarMonthKey)) {
+    currentCalendarMonthKey = visibleAvailabilityMonthKeys[0] || "";
+  }
 
-  const list = todaySlots[key];
-  slotsWrap.innerHTML = "";
+  const hasSelectedDay = availabilityDays.some((day) => day.key === selectedAvailabilityDateKey);
+  if (!hasSelectedDay || !(getSelectedAvailabilityDay() && getSelectedAvailabilityDay().status !== "closed")) {
+    const firstOpenDay = getOpenSelectableDay(currentCalendarMonthKey);
+    selectedAvailabilityDateKey = firstOpenDay ? firstOpenDay.key : (availabilityDays[0]?.key || "");
+  }
 
-  list.forEach((day, dayIndex) => {
-    const dayEl = document.createElement("div");
-    dayEl.className = "slots-day";
-
-    const slotsHtml = day.slots.map((slot, slotIndex) => {
-      const id = `slot-${key}-${dayIndex}-${slotIndex}`;
-      const value = `${day.date} ${slot.time}`;
-
-      if (!slot.available) {
-        return `
-          <div class="slot-card is-disabled">
-            <input type="radio" name="slotTime" id="${id}" disabled />
-            <label for="${id}">
-              <span class="slot-time">${slot.time}</span>
-              <span class="slot-state">受付終了</span>
-            </label>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="slot-card">
-          <input type="radio" name="slotTime" id="${id}" value="${value}" />
-          <label for="${id}">
-            <span class="slot-time">${slot.time}</span>
-            <span class="slot-state">予約可能</span>
-          </label>
-        </div>
-      `;
-    }).join("");
-
-    dayEl.innerHTML = `
-      <div class="slots-day__head">
-        <div class="slots-day__date">${day.date}</div>
-        <div class="slots-day__meta">${day.meta}</div>
-      </div>
-      <div class="slots-grid">${slotsHtml}</div>
-    `;
-
-    slotsWrap.appendChild(dayEl);
-  });
-
-  document.querySelectorAll('input[name="slotTime"]').forEach((input) => {
-    input.addEventListener("change", updateSummary);
-  });
+  renderAvailabilityCalendarMonth();
+  renderSlotsForSelectedDay();
 
   if (nomination === "指名なし") {
-    staffNote.textContent = "指名なしの場合、予約可能枠を広く表示する想定です。";
+    staffNote.textContent = "指名なしの場合、直近30日で比較的広く空き枠をご案内できます。";
   } else {
-    staffNote.textContent = `${nomination}を選択中です。スタッフごとの指名枠を表示する想定です。`;
+    staffNote.textContent = `${nomination}を選択中です。指名枠の空き状況を直近30日で表示しています。`;
   }
+}
+
+if (calendarPrevMonthBtn) {
+  calendarPrevMonthBtn.addEventListener("click", () => {
+    const currentIndex = visibleAvailabilityMonthKeys.indexOf(currentCalendarMonthKey);
+    if (currentIndex > 0) {
+      currentCalendarMonthKey = visibleAvailabilityMonthKeys[currentIndex - 1];
+      const firstOpenDay = getOpenSelectableDay(currentCalendarMonthKey);
+      if (firstOpenDay) selectedAvailabilityDateKey = firstOpenDay.key;
+      renderAvailabilityCalendarMonth();
+      renderSlotsForSelectedDay();
+      updateSummary();
+    }
+  });
+}
+
+if (calendarNextMonthBtn) {
+  calendarNextMonthBtn.addEventListener("click", () => {
+    const currentIndex = visibleAvailabilityMonthKeys.indexOf(currentCalendarMonthKey);
+    if (currentIndex >= 0 && currentIndex < visibleAvailabilityMonthKeys.length - 1) {
+      currentCalendarMonthKey = visibleAvailabilityMonthKeys[currentIndex + 1];
+      const firstOpenDay = getOpenSelectableDay(currentCalendarMonthKey);
+      if (firstOpenDay) selectedAvailabilityDateKey = firstOpenDay.key;
+      renderAvailabilityCalendarMonth();
+      renderSlotsForSelectedDay();
+      updateSummary();
+    }
+  });
 }
 
 function updateSummary() {
   const menu = getSelectedValue("menuCourse");
   const nomination = getSelectedValue("nomination");
-  const slot = getSelectedSlotValue();
-
-  const name = document.getElementById("customer-name").value.trim();
-  const phone = document.getElementById("customer-phone").value.trim();
-  const email = document.getElementById("customer-email").value.trim();
+  const slotLabel = getSelectedSlotLabel();
 
   summaryMenu.textContent = menu || "未選択";
   summaryNomination.textContent = nomination || "未選択";
-  summarySlot.textContent = slot || "未選択";
-  summaryName.textContent = name || "未入力";
-  summaryPhone.textContent = phone || "未入力";
-  summaryEmail.textContent = email || "未入力";
+  summarySlot.textContent = slotLabel || "未選択";
 
   const hasInterview =
     document.querySelector('input[name="trouble1"]:checked') ||
@@ -269,6 +572,7 @@ function updateSummary() {
 function bindSummaryInputs() {
   document.querySelectorAll('input[name="menuCourse"], input[name="nomination"]').forEach((input) => {
     input.addEventListener("change", () => {
+      selectedAvailabilityDateKey = "";
       renderSlots();
       updateSummary();
     });
@@ -278,29 +582,37 @@ function bindSummaryInputs() {
     el.addEventListener("input", updateSummary);
     el.addEventListener("change", updateSummary);
   });
-
-  postalCodeInput.addEventListener("input", () => {
-    postalCodeInput.value = formatPostalCode(postalCodeInput.value);
-    setPostalError("");
-    updateSummary();
-  });
-
-  postalCodeInput.addEventListener("blur", () => {
-    postalCodeInput.value = formatPostalCode(postalCodeInput.value);
-  });
-
-  postalCodeInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      lookupAddressByPostalCode();
-    }
-  });
-
-  addressLookupBtn.addEventListener("click", lookupAddressByPostalCode);
 }
 
-function openSuccessModal(text) {
+function openSuccessModal(text, options = {}) {
   successText.textContent = text;
+
+  if (googleCalendarLink) {
+    if (options.googleCalendarUrl) {
+      googleCalendarLink.href = options.googleCalendarUrl;
+      googleCalendarLink.hidden = false;
+    } else {
+      googleCalendarLink.hidden = true;
+    }
+  }
+
+  if (icsDownloadLink) {
+    if (icsBlobUrl) {
+      URL.revokeObjectURL(icsBlobUrl);
+      icsBlobUrl = "";
+    }
+
+    if (options.icsText) {
+      const blob = new Blob([options.icsText], { type: "text/calendar;charset=utf-8" });
+      icsBlobUrl = URL.createObjectURL(blob);
+      icsDownloadLink.href = icsBlobUrl;
+      icsDownloadLink.download = "abc-salon-reservation.ics";
+      icsDownloadLink.hidden = false;
+    } else {
+      icsDownloadLink.hidden = true;
+    }
+  }
+
   successModal.classList.add("is-open");
   successModal.setAttribute("aria-hidden", "false");
 }
@@ -310,23 +622,13 @@ function closeSuccessModal() {
   successModal.setAttribute("aria-hidden", "true");
 }
 
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const menu = getSelectedValue("menuCourse");
   const nomination = getSelectedValue("nomination");
   const slot = getSelectedSlotValue();
-  const name = document.getElementById("customer-name").value.trim();
-  const gender = document.getElementById("customer-gender").value;
-  const birth = document.getElementById("customer-birth").value;
-  const phone = document.getElementById("customer-phone").value.trim();
-  const email = document.getElementById("customer-email").value.trim();
-
-  const postalCode = postalCodeInput.value.trim();
-  const prefecture = prefectureInput.value.trim();
-  const city = cityInput.value.trim();
-  const addressLine1 = addressLine1Input.value.trim();
-  const fullAddress = getFullAddress();
+  const slotLabel = getSelectedSlotLabel();
 
   if (!menu) {
     alert("施術メニューを選択してください。");
@@ -338,14 +640,10 @@ form.addEventListener("submit", (e) => {
     return;
   }
 
-  if (!name || !gender || !birth || !phone || !email || !postalCode || !prefecture || !city || !addressLine1) {
-    alert("お客様情報の必須項目を入力してください。");
-    return;
-  }
-
-  if (normalizePostalCode(postalCode).length !== 7) {
-    alert("郵便番号は7桁で入力してください。");
-    postalCodeInput.focus();
+  const token = localStorage.getItem("auth_token") || "";
+  if (!token) {
+    alert("予約にはログインが必要です。マイページログイン後に再度お試しください。");
+    location.href = "login.html";
     return;
   }
 
@@ -359,11 +657,52 @@ form.addEventListener("submit", (e) => {
     document.getElementById("occupation").value ||
     document.getElementById("rush-note").value.trim();
 
-  const message = hasInterview
-    ? `${name}様のご予約を受け付けました。${slot} / ${menu} / ${nomination} で仮登録完了です。住所：${fullAddress}。問診票入力ありのため、特典表示を付けるUIにもつなげられます。`
-    : `${name}様のご予約を受け付けました。${slot} / ${menu} / ${nomination} で仮登録完了です。住所：${fullAddress}。実運用では、この後に確認メール送信やマイページ反映へつなげます。`;
+  const submitButton = document.querySelector(".reserve-submit");
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "送信中...";
+  }
 
-  openSuccessModal(message);
+  try {
+    const res = await fetch(`${API_BASE}/reservations/customer/book/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        menu,
+        nomination,
+        nominated_staff_id: getSelectedNominatedStaffId(),
+        slot,
+        interview_filled: !!hasInterview,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || "予約の送信に失敗しました。");
+      return;
+    }
+
+    const message = data.message || "ご予約内容を受け付けました。確認メールを送信しました。";
+    goToCompletePage({
+      reservationId: data.reservation_id,
+      message,
+      menu,
+      nomination: nomination || "指名なし",
+      slot: slotLabel || slot,
+      googleCalendarUrl: data.google_calendar_url || "",
+      icsText: data.calendar_ics || "",
+    });
+  } catch {
+    alert("サーバーに接続できませんでした。時間をおいて再度お試しください。");
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "この内容で予約する";
+    }
+  }
 });
 
 closeSuccess.addEventListener("click", closeSuccessModal);
@@ -372,5 +711,9 @@ successModal.addEventListener("click", (e) => {
 });
 
 renderSlots();
-bindSummaryInputs();
-updateSummary();
+Promise.all([loadStaffOptions(), loadMenuOptions()]).finally(() => {
+  renderSlots();
+  bindSummaryInputs();
+  updateSummary();
+  prefillCustomerFromSession();
+});

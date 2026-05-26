@@ -6,6 +6,7 @@
   <title>ABC SALON | スタッフポータル</title>
   <link rel="stylesheet" href="css/common.css" />
   <link rel="stylesheet" href="css/staff.css" />
+  <link rel="stylesheet" href="css/staff-customer.css" />
 </head>
 <body class="staff-body">
   <script>
@@ -37,6 +38,10 @@
     <button class="staff-tab" data-tab="shift">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       シフト確認
+    </button>
+    <button class="staff-tab" data-tab="customers">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      顧客履歴・予約管理
     </button>
   </nav>
 
@@ -88,9 +93,9 @@
             <button class="btn btn-outline btn-sm" id="shift-today-btn">今日</button>
           </div>
           <div class="shift-legend">
-            <span class="shift-legend-dot" style="background:#c4a882"></span>田村
-            <span class="shift-legend-dot" style="background:#6b9e6b"></span>中島
-            <span class="shift-legend-dot" style="background:#7b8fc4"></span>松本
+            <span class="shift-legend-dot" style="background:#c4a882"></span>青山
+            <span class="shift-legend-dot" style="background:#6b9e6b"></span>中村
+            <span class="shift-legend-dot" style="background:#7b8fc4"></span>高橋
           </div>
         </div>
 
@@ -114,6 +119,56 @@
           <div class="shift-month-wrap" id="shift-month-wrap"></div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- ─── タブ: 顧客履歴・予約管理 ─── -->
+    <section class="staff-panel" id="tab-customers">
+      <div class="page-wrap" style="margin:0;max-width:none;">
+        <section class="side-card">
+          <h2>顧客検索</h2>
+          <div class="search-row">
+            <input id="customer-search" type="text" placeholder="名前・メールで検索" />
+            <button id="customer-search-btn" class="btn btn-primary btn-sm">検索</button>
+          </div>
+          <div id="customer-list" class="customer-list"></div>
+        </section>
+
+        <section class="main-card">
+          <div id="customer-summary" class="customer-summary">顧客を選択してください。</div>
+          <h3>来店履歴 / 予約一覧</h3>
+          <div id="reservation-list" class="reservation-list"></div>
+
+          <div id="editor-wrap" class="editor-wrap" hidden>
+            <h3>予約内容の変更</h3>
+            <input type="hidden" id="edit-reservation-id" />
+            <div class="form-grid">
+              <label>予約日時
+                <input type="datetime-local" id="edit-start-at" />
+              </label>
+              <label>プラン
+                <select id="edit-plan"></select>
+              </label>
+              <label>担当スタッフ
+                <select id="edit-assigned-staff"></select>
+              </label>
+              <label>指名スタッフ
+                <select id="edit-nominated-staff"></select>
+              </label>
+              <label>来店区分
+                <select id="edit-visit-type">
+                  <option value="normal">normal</option>
+                  <option value="first">first</option>
+                </select>
+              </label>
+            </div>
+            <div class="editor-actions">
+              <button id="save-reservation-btn" class="btn btn-primary">変更を保存</button>
+              <button id="cancel-reservation-btn" class="btn btn-outline">この予約をキャンセル</button>
+            </div>
+            <div id="editor-alert" class="editor-alert"></div>
+          </div>
+        </section>
       </div>
     </section>
   </div>
@@ -254,5 +309,6 @@
   </div>
 
   <script src="js/staff.js"></script>
+  <script src="js/staff-customer.js"></script>
 </body>
 </html>

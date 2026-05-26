@@ -308,9 +308,36 @@
   flex-wrap: wrap;
 }
 
+.calendar-head__center {
+  flex: 1;
+  text-align: center;
+}
+
 .calendar-head h3 {
   margin: 0;
   font-size: 1.15rem;
+}
+
+.cal-nav-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent-deep);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.cal-nav-btn:hover {
+  background: var(--bg-2);
+  border-color: var(--accent);
 }
 
 .calendar-meta {
@@ -362,7 +389,14 @@
   background: linear-gradient(180deg, #fffdfb, #fcf7f1);
 }
 
-.calendar-day.has-visit:hover {
+.calendar-day.has-reservation {
+  cursor: pointer;
+  border-color: #b9d8f6;
+  background: linear-gradient(180deg, #fbfdff, #f2f8ff);
+}
+
+.calendar-day.has-visit:hover,
+.calendar-day.has-reservation:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 20px rgba(44, 33, 22, 0.08);
 }
@@ -386,6 +420,12 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.05em;
+}
+
+.visit-dot.is-reservation {
+  background: #eaf4ff;
+  border-color: #b7d7f8;
+  color: #185894;
 }
 
 .visit-tag {
@@ -561,6 +601,34 @@
   width: 100%;
 }
 
+.next-resv-dl {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.next-resv-row {
+  display: flex;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.next-resv-row dt {
+  flex-shrink: 0;
+  width: 4em;
+  color: var(--muted);
+}
+
+.next-resv-row dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.muted-text {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .sidebar {
   position: sticky;
   top: calc(var(--header-h) + 72px);
@@ -701,6 +769,17 @@
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.btn-cancel-reservation {
+  border-color: #f0c7c7;
+  color: #9c2f2f;
+  background: #fff6f6;
+}
+
+.btn-cancel-reservation:hover {
+  border-color: #e0a6a6;
+  background: #ffefef;
 }
 
 @media (max-width: 1080px) {

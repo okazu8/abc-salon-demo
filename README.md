@@ -3,6 +3,11 @@
 ABC SALON のフロントデモです。  
 トップページ・予約ページ・マイページの3画面を、HTML / CSS / JavaScript を分けた構成で管理しています。
 
+## DB確認メモ（Djangoバックエンド）
+
+- 予約データは [backend/db.sqlite3](backend/db.sqlite3) に保存されます。
+- ルート直下の [db.sqlite3](db.sqlite3) は Django の本体DBではありません（同名で混同しやすいので注意）。
+
 ## Pages
 
 - `index.html`  

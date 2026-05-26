@@ -1,0 +1,103 @@
+.sub-hero {
+  padding: calc(var(--header-h) + 36px) 0 32px;
+  background: linear-gradient(180deg, #efe7dc 0%, #f7f2eb 100%);
+}
+
+.sub-title {
+  margin: 10px 0 12px;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.sub-lead {
+  margin: 0;
+  color: var(--muted);
+  max-width: 70ch;
+}
+
+.sub-card {
+  padding: 24px;
+}
+
+.sub-card h2 {
+  margin: 0 0 14px;
+}
+
+.sub-table-wrap {
+  overflow-x: auto;
+}
+
+.sub-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 920px;
+}
+
+.sub-table th,
+.sub-table td {
+  border-bottom: 1px solid #eee4d9;
+  padding: 13px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sub-table th {
+  color: var(--muted);
+  background: #fcfaf8;
+  font-size: 0.92rem;
+}
+
+.sub-table tbody tr:hover {
+  background: #fcfaf8;
+}
+
+.sub-table td.is-save {
+  color: #1e6a3f;
+  font-weight: 700;
+}
+
+.sub-table td.is-extra {
+  color: #9a3e38;
+  font-weight: 700;
+}
+
+.sub-note {
+  margin: 10px 2px 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.section-soft {
+  background: #f9f5ef;
+}
+
+.sub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.sub-point {
+  padding: 18px;
+}
+
+.sub-point h3 {
+  margin: 0 0 8px;
+}
+
+.sub-point p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.sub-actions {
+  margin-top: 18px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .sub-grid {
+    grid-template-columns: 1fr;
+  }
+}

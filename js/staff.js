@@ -1,42 +1,97 @@
 'use strict';
 
 /* ─────────────────────────────────────────
-   ダミーデータ
+   カレンダー予約キャッシュ（API取得）
 ───────────────────────────────────────── */
-const DUMMY_RESERVATIONS = [
-  // 今月のダミー予約（日 → 予約配列）
-  { date: offset(0), time: '10:00', name: '山田 花子', course: 'アロマ（全身）90分', staff: '田村 さくら', status: 'confirmed', id: 'R001', phone: '090-1234-5678', note: '肩甲骨周りが特に張り気味' },
-  { date: offset(0), time: '12:30', name: '田中 美咲', course: 'ヘッドスパ 45分', staff: '中島 あかね', status: 'confirmed', id: 'R002', phone: '080-9876-5432', note: '' },
-  { date: offset(0), time: '15:00', name: '佐藤 綾子', course: 'アロマ（脱衣）120分', staff: '松本 ゆり', status: 'pending', id: 'R003', phone: '090-5555-1111', note: '初回のため丁寧に説明' },
-  { date: offset(1), time: '11:00', name: '鈴木 由美', course: 'アロマ（全身）60分', staff: '田村 さくら', status: 'confirmed', id: 'R004', phone: '070-2222-3333', note: '' },
-  { date: offset(1), time: '14:00', name: '高橋 恵子', course: 'フット＋ヘッド 60分', staff: '中島 あかね', status: 'confirmed', id: 'R005', phone: '080-4444-6666', note: '足の浮腫みが気になるとのこと' },
-  { date: offset(2), time: '10:30', name: '伊藤 麻衣', course: 'アロマ（全身）90分', staff: '松本 ゆり', status: 'confirmed', id: 'R006', phone: '090-7777-8888', note: '' },
-  { date: offset(3), time: '13:00', name: '渡辺 奈々', course: 'アロマ（脱衣）90分', staff: '田村 さくら', status: 'pending', id: 'R007', phone: '080-1111-2222', note: '' },
-  { date: offset(3), time: '16:00', name: '山田 花子', course: 'アロマ（全身）60分', staff: '中島 あかね', status: 'confirmed', id: 'R008', phone: '090-1234-5678', note: 'リピーター' },
-  { date: offset(-1), time: '11:00', name: '木村 沙織', course: 'ヘッドスパ 45分', staff: '田村 さくら', status: 'done', id: 'R009', phone: '070-9999-0000', note: '' },
-  { date: offset(-1), time: '14:30', name: '斉藤 裕子', course: 'アロマ（全身）90分', staff: '松本 ゆり', status: 'done', id: 'R010', phone: '080-3333-4444', note: '次回はヘッドスパ希望' },
-  { date: offset(-2), time: '10:00', name: '加藤 みき', course: 'アロマ（全身）120分', staff: '中島 あかね', status: 'cancelled', id: 'R011', phone: '090-6666-7777', note: '当日キャンセル' },
-  { date: offset(7), time: '10:00', name: '中村 ひとみ', course: 'アロマ（脱衣）90分', staff: '田村 さくら', status: 'confirmed', id: 'R012', phone: '080-5555-6666', note: '' },
-];
+const CAL_API = 'http://localhost:8000/api/reservations/staff/calendar/';
+const STAFF_RESV_API_BASE = 'http://localhost:8000/api/reservations/staff/reservations/';
+const calCache = {}; // key: "YYYY-M" → { "YYYY-MM-DD": [{...}, ...] }
+
+async function fetchCalendarMonth(year, month) {
+  const key = `${year}-${month + 1}`;
+  if (calCache[key]) return calCache[key];
+  const token = sessionStorage.getItem('staff_token') || '';
+  try {
+    const res = await fetch(`${CAL_API}?year=${year}&month=${month + 1}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        const list = document.getElementById('resv-list');
+        if (list) list.innerHTML = '<p class="staff-empty">認証期限が切れました。再ログインしてください。</p>';
+      }
+      calCache[key] = {};
+      return calCache[key];
+    }
+    const data = await res.json();
+    calCache[key] = data.dates || {};
+  } catch (e) {
+    calCache[key] = {};
+  }
+  return calCache[key];
+}
+
+function getCalDates(year, month) {
+  return calCache[`${year}-${month + 1}`] || {};
+}
+
+function hasMonthReservations(year, month) {
+  const dates = getCalDates(year, month);
+  return Object.values(dates).some((items) => Array.isArray(items) && items.some((r) => r.status !== 'cancelled'));
+}
+
+function findFirstReservationDate(year, month) {
+  const dates = getCalDates(year, month);
+  return Object.keys(dates)
+    .filter((dateKey) => (dates[dateKey] || []).some((r) => r.status !== 'cancelled'))
+    .sort()[0] || null;
+}
+
+function syncSelectedDateAndList() {
+  const picked = findFirstReservationDate(calYear, calMonth);
+  const sameMonthSelected = selectedDate && selectedDate.startsWith(`${calYear}-${String(calMonth + 1).padStart(2, '0')}-`);
+
+  if (!sameMonthSelected) {
+    selectedDate = picked;
+  }
+
+  renderCalendar();
+
+  if (selectedDate) {
+    renderResvList(selectedDate);
+  } else {
+    const list = document.getElementById('resv-list');
+    const titleEl = document.getElementById('resv-date-title');
+    const countEl = document.getElementById('resv-count');
+    if (titleEl) titleEl.textContent = `${calYear}年${calMonth + 1}月の予約一覧`;
+    if (countEl) countEl.textContent = '0件';
+    if (list) list.innerHTML = '<p class="staff-empty">この月の予約はありません</p>';
+  }
+}
 
 const STAFF_LIST = [
-  { name: '田村 さくら', color: '#c4a882', light: '#faf0e4' },
-  { name: '中島 あかね',  color: '#6b9e6b', light: '#e8f4e8' },
-  { name: '松本 ゆり',    color: '#7b8fc4', light: '#e6eaf8' },
+  { name: '青山 美咲', color: '#c4a882', light: '#faf0e4' },
+  { name: '中村 結衣', color: '#6b9e6b', light: '#e8f4e8' },
+  { name: '高橋 遼',   color: '#7b8fc4', light: '#e6eaf8' },
 ];
+
+function formatDateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 // 曜日（0=日）ごとのシフトパターン → null（休日）| { start, end, type }
 const SHIFT_PATTERNS = [
-  // 田村 さくら: Mon-Wed,Fri 10-19, Sat 10-15(半日), 日/木 休
+  // 青山 美咲 (正社員): 月〜水・金 10-19、土 10-15（半日）、日・木 休
   dow => [0, 4].includes(dow) ? null
        : dow === 6 ? { start: '10:00', end: '15:00', type: 'half' }
        : { start: '10:00', end: '19:00', type: 'open' },
-  // 中島 あかね: Tue-Sun 11-20, 月 休
-  dow => dow === 1 ? null : { start: '11:00', end: '20:00', type: 'open' },
-  // 松本 ゆり: Mon-Sat 10-18 (木のみ 10-14 半日), 日 休
-  dow => dow === 0 ? null
-       : dow === 4 ? { start: '10:00', end: '14:00', type: 'half' }
-       : { start: '10:00', end: '18:00', type: 'open' },
+  // 中村 結衣 (パート): 火〜土 11-18、日・月 休
+  dow => [0, 1].includes(dow) ? null : { start: '11:00', end: '18:00', type: 'open' },
+  // 高橋 遼 (正社員・マネージャー): 月〜土 09-17、日 休
+  dow => dow === 0 ? null : { start: '09:00', end: '17:00', type: 'open' },
 ];
 
 // 前月〜翌々月の範囲でシフトデータを生成
@@ -46,7 +101,7 @@ const SHIFT_DATA = (() => {
   const e = new Date(); e.setMonth(e.getMonth() + 2); e.setDate(0);
   const d = new Date(s);
   while (d <= e) {
-    const ds = d.toISOString().slice(0, 10);
+    const ds = formatDateKey(d);
     SHIFT_PATTERNS.forEach((pat, i) => { data[`${i}-${ds}`] = pat(d.getDay()); });
     d.setDate(d.getDate() + 1);
   }
@@ -62,7 +117,7 @@ let shiftDate = new Date();
 function offset(d) {
   const dt = new Date();
   dt.setDate(dt.getDate() + d);
-  return dt.toISOString().slice(0, 10);
+  return formatDateKey(dt);
 }
 
 /* ─────────────────────────────────────────
@@ -89,6 +144,14 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.staff-panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'shift') {
+        requestAnimationFrame(() => {
+          renderShiftView();
+        });
+      }
+      if (btn.dataset.tab === 'customers') {
+        window._initCustomersTab?.();
+      }
     });
   });
 
@@ -107,25 +170,44 @@ function initCalendar() {
   const now = new Date();
   calYear  = now.getFullYear();
   calMonth = now.getMonth();
-  renderCalendar();
+  // 初回ロード
+  fetchCalendarMonth(calYear, calMonth).then(async () => {
+    if (!hasMonthReservations(calYear, calMonth)) {
+      const base = new Date(calYear, calMonth, 1);
+      for (let offset = 1; offset <= 24; offset++) {
+        const probe = new Date(base.getFullYear(), base.getMonth() + offset, 1);
+        await fetchCalendarMonth(probe.getFullYear(), probe.getMonth());
+        if (hasMonthReservations(probe.getFullYear(), probe.getMonth())) {
+          calYear = probe.getFullYear();
+          calMonth = probe.getMonth();
+          break;
+        }
+      }
+    }
+    syncSelectedDateAndList();
+  });
 
-  document.getElementById('cal-prev').addEventListener('click', () => {
+  document.getElementById('cal-prev').addEventListener('click', async () => {
     calMonth--;
     if (calMonth < 0) { calMonth = 11; calYear--; }
-    renderCalendar();
+    await fetchCalendarMonth(calYear, calMonth);
+    selectedDate = null;
+    syncSelectedDateAndList();
   });
-  document.getElementById('cal-next').addEventListener('click', () => {
+  document.getElementById('cal-next').addEventListener('click', async () => {
     calMonth++;
     if (calMonth > 11) { calMonth = 0; calYear++; }
-    renderCalendar();
+    await fetchCalendarMonth(calYear, calMonth);
+    selectedDate = null;
+    syncSelectedDateAndList();
   });
-  document.getElementById('cal-today-btn').addEventListener('click', () => {
+  document.getElementById('cal-today-btn').addEventListener('click', async () => {
     const now = new Date();
     calYear  = now.getFullYear();
     calMonth = now.getMonth();
-    selectedDate = now.toISOString().slice(0, 10);
-    renderCalendar();
-    renderResvList(selectedDate);
+    selectedDate = formatDateKey(now);
+    await fetchCalendarMonth(calYear, calMonth);
+    syncSelectedDateAndList();
   });
 }
 
@@ -147,7 +229,7 @@ function renderCalendar() {
   const firstDay  = new Date(calYear, calMonth, 1).getDay();
   const lastDate  = new Date(calYear, calMonth + 1, 0).getDate();
   const prevLast  = new Date(calYear, calMonth, 0).getDate();
-  const today     = new Date().toISOString().slice(0, 10);
+  const today     = formatDateKey(new Date());
   const totalCells = Math.ceil((firstDay + lastDate) / 7) * 7;
 
   for (let i = 0; i < totalCells; i++) {
@@ -165,7 +247,7 @@ function renderCalendar() {
       date = new Date(calYear, calMonth, i - firstDay + 1);
     }
 
-    const dateStr = date.toISOString().slice(0, 10);
+    const dateStr = formatDateKey(date);
     const dow = date.getDay();
     if (dow === 0) cell.classList.add('sun');
     if (dow === 6) cell.classList.add('sat');
@@ -178,8 +260,9 @@ function renderCalendar() {
     dateEl.textContent = date.getDate();
     cell.appendChild(dateEl);
 
-    // ダミー予約ドット
-    const dayResvs = DUMMY_RESERVATIONS.filter(r => r.date === dateStr && r.status !== 'cancelled');
+    // APIキャッシュから予約ドットを描画
+    const calDates = getCalDates(calYear, calMonth);
+    const dayResvs = (calDates[dateStr] || []).filter(r => r.status !== 'cancelled');
     if (dayResvs.length > 0) {
       const wrap = document.createElement('div');
       wrap.className = 'cal-badge-wrap';
@@ -192,8 +275,15 @@ function renderCalendar() {
       cell.appendChild(wrap);
     }
 
-    cell.addEventListener('click', () => {
+    cell.addEventListener('click', async () => {
       selectedDate = dateStr;
+
+      if (isOther) {
+        calYear = date.getFullYear();
+        calMonth = date.getMonth();
+        await fetchCalendarMonth(calYear, calMonth);
+      }
+
       renderCalendar();
       renderResvList(dateStr);
     });
@@ -206,17 +296,39 @@ function renderCalendar() {
    予約リスト
 ───────────────────────────────────────── */
 const STATUS_LABEL = {
+  unprocessed: '未処理',
   confirmed: '予約確定',
   pending:   '仮予約',
+  completed: '施術済み',
   done:      '施術済み',
   cancelled: 'キャンセル',
 };
 const STATUS_CLASS = {
+  unprocessed: 'status--unprocessed',
   confirmed: 'status--confirmed',
   pending:   'status--pending',
+  completed: 'status--done',
   done:      'status--done',
   cancelled: 'status--cancelled',
 };
+
+function getDisplayStatus(reservation) {
+  if (reservation.status === 'cancelled') return 'cancelled';
+  if (reservation.has_treatment_record) return 'completed';
+  if (reservation.is_unprocessed) return 'unprocessed';
+  return reservation.status;
+}
+
+function patchReservationInCache(reservationId, patch) {
+  Object.values(calCache).forEach((dates) => {
+    Object.values(dates).forEach((items) => {
+      if (!Array.isArray(items)) return;
+      items.forEach((item) => {
+        if (item.id === reservationId) Object.assign(item, patch);
+      });
+    });
+  });
+}
 
 function renderResvList(dateStr) {
   const list      = document.getElementById('resv-list');
@@ -226,9 +338,8 @@ function renderResvList(dateStr) {
   const dayNames  = ['日','月','火','水','木','金','土'];
   titleEl.textContent = `${dt.getMonth()+1}月${dt.getDate()}日（${dayNames[dt.getDay()]}）の予約`;
 
-  const resvs = DUMMY_RESERVATIONS
-    .filter(r => r.date === dateStr)
-    .sort((a, b) => a.time.localeCompare(b.time));
+  const calDates = getCalDates(calYear, calMonth);
+  const resvs = (calDates[dateStr] || []).slice().sort((a, b) => a.time.localeCompare(b.time));
 
   countEl.textContent = resvs.filter(r => r.status !== 'cancelled').length + '件';
   list.innerHTML = '';
@@ -239,6 +350,7 @@ function renderResvList(dateStr) {
   }
 
   resvs.forEach(r => {
+    const displayStatus = getDisplayStatus(r);
     const item = document.createElement('div');
     item.className = 'staff-resv-item';
     item.innerHTML = `
@@ -247,7 +359,7 @@ function renderResvList(dateStr) {
         <div class="resv-info__name">${r.name}</div>
         <div class="resv-info__course">${r.course} ／ ${r.staff}</div>
       </div>
-      <span class="resv-status-badge ${STATUS_CLASS[r.status]}">${STATUS_LABEL[r.status]}</span>
+      <span class="resv-status-badge ${STATUS_CLASS[displayStatus]}">${STATUS_LABEL[displayStatus]}</span>
     `;
     item.addEventListener('click', () => openModal(r));
     list.appendChild(item);
@@ -273,11 +385,12 @@ function initModal() {
 
 function openModal(resv) {
   currentResv = resv;
+  const displayStatus = getDisplayStatus(resv);
   const body = document.getElementById('modal-body');
   body.innerHTML = `
     <div class="modal-status-row">
       <span class="modal-time-big">${resv.time}</span>
-      <span class="resv-status-badge ${STATUS_CLASS[resv.status]}">${STATUS_LABEL[resv.status]}</span>
+      <span class="resv-status-badge ${STATUS_CLASS[displayStatus]}">${STATUS_LABEL[displayStatus]}</span>
     </div>
     <div class="modal-detail-grid">
       <span class="modal-detail-label">お客様名</span><span>${resv.name}</span>
@@ -336,16 +449,56 @@ function initTreatmentForm() {
   });
 
   // 送信
-  document.getElementById('treatment-form').addEventListener('submit', (e) => {
+  document.getElementById('treatment-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const alertEl = document.getElementById('tr-alert');
-    alertEl.textContent = '✓ 施術記録を保存しました（ダミー）';
-    alertEl.className = 'form-alert is-success';
-    alertEl.hidden = false;
-    setTimeout(() => {
-      alertEl.hidden = true;
-      closeTreatmentModal();
-    }, 2000);
+    if (!currentResv?.id) {
+      alertEl.textContent = '対象予約が見つかりません';
+      alertEl.className = 'form-alert is-error';
+      alertEl.hidden = false;
+      return;
+    }
+
+    const token = sessionStorage.getItem('staff_token') || '';
+    try {
+      const res = await fetch(`${STAFF_RESV_API_BASE}${currentResv.id}/treatment-record/`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          reservation_id: currentResv.id,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alertEl.textContent = data.error || '施術記録の保存に失敗しました';
+        alertEl.className = 'form-alert is-error';
+        alertEl.hidden = false;
+        return;
+      }
+
+      patchReservationInCache(currentResv.id, {
+        has_treatment_record: true,
+        is_unprocessed: false,
+        status: data.status || 'completed',
+      });
+      renderResvList(selectedDate || currentResv.date);
+
+      alertEl.textContent = '✓ 施術記録を保存しました';
+      alertEl.className = 'form-alert is-success';
+      alertEl.hidden = false;
+
+      setTimeout(() => {
+        alertEl.hidden = true;
+        closeTreatmentModal();
+      }, 1200);
+    } catch {
+      alertEl.textContent = 'サーバーに接続できませんでした';
+      alertEl.className = 'form-alert is-error';
+      alertEl.hidden = false;
+    }
   });
 }
 
@@ -433,7 +586,7 @@ function renderShiftView() {
 
 /* ── 日別タイムテーブル ── */
 function renderDayView() {
-  const dateStr = shiftDate.toISOString().slice(0, 10);
+  const dateStr = formatDateKey(shiftDate);
   const wrap = document.getElementById('tt-wrap');
 
   let h = `<div class="tt-outer"><div class="tt-grid">`;
@@ -472,9 +625,8 @@ function renderDayView() {
 
   wrap.innerHTML = h;
 
-  // 現在時刻 or 9:00 にスクロール
-  const now = new Date();
-  const scrollHour = now.toISOString().slice(0, 10) === dateStr ? Math.max(0, now.getHours() - 1) : 8;
+  // 読み込み時は常に 9:00 が先頭に見える位置へ
+  const scrollHour = 9;
   const outer = wrap.querySelector('.tt-outer');
   if (outer) outer.scrollTop = scrollHour * HOUR_H;
 }
@@ -488,7 +640,7 @@ function timeToMinutes(t) {
 function renderWeekView() {
   const ws     = getWeekStart(shiftDate);
   const dates  = Array.from({ length: 7 }, (_, i) => { const d = new Date(ws); d.setDate(d.getDate() + i); return d; });
-  const today  = new Date().toISOString().slice(0, 10);
+  const today  = formatDateKey(new Date());
   const DAY    = ['日','月','火','水','木','金','土'];
   const dayCls = ['sun','','','','','','sat'];
   const thead  = document.getElementById('shift-week-thead');
@@ -497,7 +649,7 @@ function renderWeekView() {
   thead.innerHTML = `<tr>
     <th style="min-width:110px">スタッフ</th>
     ${dates.map((d, i) => {
-      const ds  = d.toISOString().slice(0, 10);
+      const ds  = formatDateKey(d);
       const cls = [dayCls[i], ds === today ? 'today-col' : ''].filter(Boolean).join(' ');
       return `<th class="${cls}">${d.getMonth()+1}/${d.getDate()}<br><small>（${DAY[i]}）</small></th>`;
     }).join('')}
@@ -509,7 +661,7 @@ function renderWeekView() {
         <span class="tt-name-dot" style="background:${s.color}"></span>${s.name}
       </td>
       ${dates.map(d => {
-        const ds    = d.toISOString().slice(0, 10);
+        const ds    = formatDateKey(d);
         const shift = getShift(i, ds);
         if (!shift) return `<td><span class="shift-badge shift-badge--off">休日</span></td>`;
         return `<td style="background:${s.light}">
@@ -525,7 +677,7 @@ function renderWeekView() {
 function renderMonthView() {
   const year  = shiftDate.getFullYear();
   const month = shiftDate.getMonth();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = formatDateKey(new Date());
   const DAY   = ['日','月','火','水','木','金','土'];
   const dayCls = ['sun','','','','','','sat'];
   const firstDay   = new Date(year, month, 1).getDay();
@@ -542,7 +694,7 @@ function renderMonthView() {
     else if (c >= firstDay + lastDate) { date = new Date(year, month + 1, c - firstDay - lastDate + 1); isOther = true; }
     else                               { date = new Date(year, month, c - firstDay + 1); }
 
-    const ds  = date.toISOString().slice(0, 10);
+    const ds  = formatDateKey(date);
     const dow = date.getDay();
     const cls = ['shift-month-cell', dayCls[dow], isOther ? 'other-month' : '', ds === today ? 'today' : ''].filter(Boolean).join(' ');
 

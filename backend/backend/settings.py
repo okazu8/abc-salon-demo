@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     # Local apps
     'customers',
     'masters',
+    'schedules',
     'contracts',
     'reservations',
     'treatments',

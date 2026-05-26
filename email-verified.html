@@ -27,6 +27,7 @@
       </div>
 
       <!-- 成功 -->
+      <!-- 成功 -->
       <div id="state-success" class="verify-state" style="display:none;">
         <div class="verify-icon verify-icon--success" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24"
@@ -39,9 +40,9 @@
         <span class="auth-eyebrow">registration complete</span>
         <h1 class="auth-title">本登録が完了しました</h1>
         <p class="auth-desc" id="success-name"></p>
-        <p class="auth-desc">ご登録ありがとうございます。<br>以下のボタンからログインしてください。</p>
-        <a href="login.html" class="btn btn-primary btn-full" style="margin-top: 24px; display: flex;">
-          ログインへ進む
+        <p class="auth-desc">ご登録ありがとうございます。<br>マイページから予約・履歴をご確認いただけます。</p>
+        <a href="mypage.html" class="btn btn-primary btn-full" style="margin-top:24px;display:flex;">
+          マイページへ進む
         </a>
       </div>
 
@@ -69,16 +70,21 @@
   </main>
 
   <script>
+    const API = 'http://localhost:8000/api';
+    let _token = '';
+
+    const showState = (id) => {
+      ['state-loading', 'state-success', 'state-error'].forEach(s => {
+        const el = document.getElementById(s);
+        if (el) el.style.display = 'none';
+      });
+      const target = document.getElementById(id);
+      if (target) target.style.display = 'flex';
+    };
+
     (async () => {
       const params = new URLSearchParams(location.search);
       const token = params.get('token') || '';
-
-      const showState = (id) => {
-        document.getElementById('state-loading').style.display = 'none';
-        document.getElementById('state-success').style.display = 'none';
-        document.getElementById('state-error').style.display   = 'none';
-        document.getElementById(id).style.display = 'flex';
-      };
 
       if (!token) {
         document.getElementById('error-message').textContent = '確認リンクが無効です。メールに記載されたリンクを再度ご確認ください。';
@@ -86,25 +92,29 @@
         return;
       }
 
-      // 10秒でタイムアウト
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 10000);
 
       try {
         const res = await fetch(
-          `http://localhost:8000/api/auth/verify-email/?token=${encodeURIComponent(token)}`,
+          `${API}/auth/verify-email/?token=${encodeURIComponent(token)}`,
           { signal: controller.signal }
         );
         clearTimeout(timer);
         const data = await res.json();
 
         if (res.ok) {
-          const nameEl = document.getElementById('success-name');
-          if (data.name) {
-            nameEl.textContent = `${data.name} 様`;
-          } else {
-            nameEl.remove();
+          // JWTを保存して自動ログイン
+          if (data.token) {
+            localStorage.setItem('auth_token', data.token);
+            localStorage.setItem('customer_name', data.name || '');
+            _token = data.token;
           }
+          const nameEl = document.getElementById('success-name');
+          if (data.name) nameEl.textContent = `${data.name} 様`;
+          else nameEl.remove();
+
+          // 成功画面を一瞬見せてからプロフィールフォームへ
           showState('state-success');
         } else {
           document.getElementById('error-message').textContent = data.error || '確認に失敗しました。';
@@ -119,6 +129,7 @@
         showState('state-error');
       }
     })();
+
   </script>
 </body>
 </html>

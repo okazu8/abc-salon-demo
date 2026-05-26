@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | シフト登録</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/manager.css" />
+</head>
+<body class="manager-body">
+  <script>
+    if (!sessionStorage.getItem('manager_token')) {
+      location.replace('staff-login.html?mode=manager');
+    }
+  </script>
+
+  <header class="manager-header">
+    <div class="manager-header__inner">
+      <span class="manager-logo">ABC SALON <small>SHIFT MANAGER</small></span>
+      <div class="manager-header__right">
+        <span class="manager-store-badge" id="manager-name-badge">Manager</span>
+        <button class="btn btn-outline btn-sm" id="manager-logout-btn">ログアウト</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="manager-main">
+    <div class="manager-layout">
+      <aside class="manager-card manager-request-card">
+        <div class="card-head">
+          <div>
+            <h2>社員の申請シフト</h2>
+            <p>左側で申請内容を確認し、右側で確定・編集します</p>
+          </div>
+          <span class="manager-pill" id="request-count">0件</span>
+        </div>
+
+        <div class="toolbar-row">
+          <label class="toolbar-label" for="request-month-picker">対象月</label>
+          <input type="month" id="request-month-picker" />
+        </div>
+
+        <div class="request-list" id="request-list">
+          <p class="empty-state">申請シフトを読み込み中...</p>
+        </div>
+      </aside>
+
+      <section class="manager-right-column">
+        <div class="manager-card">
+          <div class="shift-toolbar">
+            <div class="shift-view-toggle">
+              <button class="shift-view-btn active" data-view="day">日</button>
+              <button class="shift-view-btn" data-view="week">週</button>
+              <button class="shift-view-btn" data-view="month">月</button>
+            </div>
+            <div class="shift-nav-group">
+              <button class="cal-nav-btn" id="shift-prev">&#8249;</button>
+              <span class="shift-date-label" id="shift-date-label"></span>
+              <button class="cal-nav-btn" id="shift-next">&#8250;</button>
+              <button class="btn btn-outline btn-sm" id="shift-today-btn">今日</button>
+            </div>
+          </div>
+
+          <div class="shift-view active" id="shift-view-day">
+            <div class="tt-wrap" id="tt-wrap"></div>
+          </div>
+
+          <div class="shift-view" id="shift-view-week">
+            <div class="shift-table-wrap">
+              <table class="shift-table">
+                <thead id="shift-week-thead"></thead>
+                <tbody id="shift-week-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="shift-view" id="shift-view-month">
+            <div class="shift-month-wrap" id="shift-month-wrap"></div>
+          </div>
+        </div>
+
+        <div class="manager-card">
+          <div class="card-head">
+            <div>
+              <h2>シフト確定・編集</h2>
+              <p id="schedule-form-hint">左の申請を選ぶと自動入力されます</p>
+            </div>
+          </div>
+
+          <form class="manager-form" id="schedule-form" novalidate>
+            <input type="hidden" id="schedule-request-id" />
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="schedule-staff">社員</label>
+                <select id="schedule-staff"></select>
+              </div>
+              <div class="form-group">
+                <label for="schedule-date">日付</label>
+                <input type="date" id="schedule-date" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="schedule-start">開始</label>
+                <input type="time" id="schedule-start" />
+              </div>
+              <div class="form-group">
+                <label for="schedule-end">終了</label>
+                <input type="time" id="schedule-end" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="schedule-break-start">休憩開始</label>
+                <input type="time" id="schedule-break-start" />
+              </div>
+              <div class="form-group">
+                <label for="schedule-break-end">休憩終了</label>
+                <input type="time" id="schedule-break-end" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="schedule-status">状態</label>
+                <select id="schedule-status">
+                  <option value="confirmed">確定</option>
+                  <option value="draft">下書き</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="schedule-note">備考</label>
+                <input type="text" id="schedule-note" placeholder="メモや引き継ぎ事項" />
+              </div>
+            </div>
+
+            <div class="form-alert" id="schedule-alert" hidden></div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-outline" id="schedule-clear-btn">新規入力</button>
+              <button type="submit" class="btn btn-primary" id="schedule-save-btn">確定保存</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/manager-shift.js"></script>
+</body>
+</html>

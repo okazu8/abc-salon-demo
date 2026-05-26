@@ -314,21 +314,78 @@ function buildMenuTable(groups) {
   `;
 }
 
+function buildSubscriptionTable(plans) {
+  if (!plans || plans.length === 0) {
+    return `
+      <article class="price-block subscription-block">
+        <div class="price-block__head">
+          <h3>サブスクプラン</h3>
+        </div>
+        <div class="price-block__body">
+          <p class="price-loading">現在表示できるサブスクプランがありません。</p>
+        </div>
+      </article>
+    `;
+  }
+
+  const rows = plans.map((plan) => `
+    <tr>
+      <td>${plan.subscription_plan_name}</td>
+      <td>${formatPrice(plan.monthly_fee)}</td>
+      <td>${plan.monthly_time_limit_minute}分</td>
+      <td>${Math.floor(plan.monthly_time_limit_minute / 30)}回目安</td>
+    </tr>
+  `);
+
+  return `
+    <article class="price-block subscription-block">
+      <div class="price-block__head">
+        <h3>サブスクプラン</h3>
+      </div>
+      <div class="price-block__body">
+        <div class="price-table-wrap">
+          <table class="price-table">
+            <thead>
+              <tr>
+                <th>プラン名</th>
+                <th>月額</th>
+                <th>月間利用上限</th>
+                <th>利用目安</th>
+              </tr>
+            </thead>
+            <tbody>${rows.join('')}</tbody>
+          </table>
+        </div>
+        <div class="subscription-link-wrap">
+          <a href="subscription.html" class="btn btn-secondary">サブスクプランの詳細を見る</a>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
 async function loadMenuPriceSection() {
   const container = document.getElementById('menu-price-section');
   if (!container) return;
 
   try {
-    const res = await fetch(`${API_BASE}/masters/plans/`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const [planRes, subRes] = await Promise.all([
+      fetch(`${API_BASE}/masters/plans/`),
+      fetch(`${API_BASE}/masters/subscription-plans/`),
+    ]);
 
-    if (!data.groups || data.groups.length === 0) {
+    if (!planRes.ok) throw new Error(`plan HTTP ${planRes.status}`);
+    if (!subRes.ok) throw new Error(`subscription HTTP ${subRes.status}`);
+
+    const planData = await planRes.json();
+    const subData = await subRes.json();
+
+    if (!planData.groups || planData.groups.length === 0) {
       container.innerHTML = '<p class="price-loading">現在表示できるメニューがありません。</p>';
       return;
     }
 
-    container.innerHTML = buildMenuTable(data.groups);
+    container.innerHTML = `${buildMenuTable(planData.groups)}${buildSubscriptionTable(subData.plans || [])}`;
   } catch (e) {
     console.warn('メニュー取得に失敗しました:', e);
     container.innerHTML = '<p class="price-loading">メニュー情報を取得できませんでした。</p>';

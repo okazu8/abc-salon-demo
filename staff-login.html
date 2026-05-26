@@ -21,46 +21,101 @@
   <main class="auth-main">
     <div class="auth-card staff-login-card">
       <div class="auth-card__head">
-        <span class="auth-eyebrow">staff only</span>
-        <h1 class="auth-title">スタッフログイン</h1>
-        <p class="auth-desc">店舗コードとパスワードを入力してください</p>
+        <span class="auth-eyebrow">staff login</span>
       </div>
 
+      <div class="login-mode-switch" role="tablist" aria-label="ログイン種別の切り替え">
+        <a class="login-mode-link" href="staff-login.html" data-mode="staff" role="tab" aria-selected="true" hidden>← スタッフログインに戻る</a>
+        <a class="login-mode-link" href="staff-login.html?mode=manager" data-mode="manager" role="tab" aria-selected="false">管理者はこちら</a>
+      </div>
+
+
       <form class="auth-form" id="staff-login-form" novalidate>
-        <div class="form-group">
-          <label for="store-code">店舗コード</label>
-          <input
-            type="text"
-            id="store-code"
-            name="store_code"
-            placeholder="例：store001"
-            required
-            autocomplete="username"
-          />
-          <span class="field-error" id="store-code-error"></span>
-        </div>
-
-        <div class="form-group">
-          <label for="staff-password">パスワード</label>
-          <div class="input-wrap">
+        <div class="login-panel" data-panel="staff">
+          <div class="form-group">
+            <label for="store-code">店舗コード</label>
             <input
-              type="password"
-              id="staff-password"
-              name="password"
-              placeholder="パスワードを入力"
+              type="text"
+              id="store-code"
+              name="store_code"
+              placeholder="例：store001"
               required
-              autocomplete="current-password"
+              autocomplete="username"
             />
-            <button type="button" class="toggle-pw" aria-label="パスワードを表示"></button>
+            <span class="field-error" id="store-code-error"></span>
           </div>
-          <span class="field-error" id="staff-password-error"></span>
+
+          <div class="form-group">
+            <label for="staff-password">パスワード</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="staff-password"
+                name="password"
+                placeholder="デモ：staff1234"
+                required
+                autocomplete="current-password"
+              />
+              <button type="button" class="toggle-pw" aria-label="パスワードを表示"></button>
+            </div>
+            <span class="field-error" id="staff-password-error"></span>
+          </div>
+
+          <div class="form-alert" id="staff-login-alert" hidden></div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="staff-login-btn">ログイン</button>
         </div>
 
-        <div class="form-alert" id="staff-login-alert" hidden></div>
+        <div class="login-panel" data-panel="manager" hidden>
+          <div class="form-group">
+            <label for="manager-store-id">店舗ID</label>
+            <input
+              type="text"
+              id="manager-store-id"
+              name="store_id"
+              placeholder="例：STORE-001"
+              required
+              autocomplete="username"
+            />
+            <span class="field-error" id="manager-store-id-error"></span>
+          </div>
 
-        <button type="submit" class="btn btn-primary btn-full" id="staff-login-btn">
-          ログイン
-        </button>
+          <div class="form-group">
+            <label for="manager-user-id">userid</label>
+            <div class="input-wrap">
+              <input
+                type="text"
+                id="manager-user-id"
+                name="user_id"
+                placeholder="例：manager001"
+                required
+                autocomplete="username"
+              />
+              <button type="button" class="toggle-pw" aria-label="userid を表示"></button>
+            </div>
+            <span class="field-error" id="manager-user-id-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="manager-password">password</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="manager-password"
+                name="password"
+                placeholder="デモ：manager1234"
+                required
+                autocomplete="current-password"
+              />
+              <button type="button" class="toggle-pw" aria-label="パスワードを表示"></button>
+            </div>
+            <span class="field-error" id="manager-password-error"></span>
+          </div>
+
+          <div class="form-alert" id="manager-login-alert" hidden></div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="manager-login-btn">ログイン</button>
+        </div>
       </form>
 
       <div class="auth-footer">
@@ -72,45 +127,149 @@
   <script src="js/auth.js"></script>
   <script>
     'use strict';
-    const DUMMY_STORE_CODE = 'store001';
-    const DUMMY_PASSWORD   = 'password';
+    const STAFF_API_BASE   = 'http://localhost:8000/api';
+    const MANAGER_API_BASE = 'http://localhost:8000/api';
+    const staffLoginForm = document.getElementById('staff-login-form');
+    const modeLinks = document.querySelectorAll('.login-mode-link');
+    const panels = document.querySelectorAll('.login-panel');
+    const eyebrow = document.querySelector('.auth-eyebrow');
 
-    document.getElementById('staff-login-form').addEventListener('submit', (e) => {
+    let currentMode = new URLSearchParams(location.search).get('mode') === 'manager' ? 'manager' : 'staff';
+
+    function setMode(mode) {
+      currentMode = mode;
+      // リンク表示切替: 現在のモードのリンクを隠し、もう一方を表示
+      modeLinks.forEach((link) => {
+        link.hidden = (link.dataset.mode === mode);
+      });
+      // パネル切替
+      panels.forEach((panel) => {
+        const active = panel.dataset.panel === mode;
+        panel.hidden = !active;
+        panel.querySelectorAll('input').forEach((input) => {
+          if (!active) input.value = '';
+        });
+      });
+      // 見出し更新
+      eyebrow.textContent = mode === 'manager' ? 'manager login' : 'staff login';
+      clearErrors();
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('.field-error').forEach((el) => (el.textContent = ''));
+      document.querySelectorAll('.form-alert').forEach((el) => {
+        el.hidden = true;
+        el.textContent = '';
+      });
+    }
+
+    modeLinks.forEach((link) => link.addEventListener('click', (e) => { e.preventDefault(); setMode(link.dataset.mode); }));
+
+    staffLoginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const alert   = document.getElementById('staff-login-alert');
-      const btn     = document.getElementById('staff-login-btn');
-      const code    = document.getElementById('store-code').value.trim();
-      const pass    = document.getElementById('staff-password').value;
+      clearErrors();
 
-      alert.hidden = true;
+      if (currentMode === 'staff') {
+        const alert = document.getElementById('staff-login-alert');
+        const btn = document.getElementById('staff-login-btn');
+        const code = document.getElementById('store-code').value.trim();
+        const pass = document.getElementById('staff-password').value;
 
-      if (!code) {
-        document.getElementById('store-code-error').textContent = '店舗コードを入力してください';
+        if (!code) {
+          document.getElementById('store-code-error').textContent = '店舗コードを入力してください';
+          return;
+        }
+        if (!pass) {
+          document.getElementById('staff-password-error').textContent = 'パスワードを入力してください';
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '確認中...';
+
+        try {
+          const res = await fetch(`${STAFF_API_BASE}/masters/staff/login/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ store_code: code, password: pass }),
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            alert.textContent = data.error || 'ログインに失敗しました';
+            alert.className = 'form-alert is-error';
+            alert.hidden = false;
+            return;
+          }
+
+          sessionStorage.setItem('staff_token', data.token);
+          sessionStorage.setItem('staff_store', data.store_code);
+          sessionStorage.setItem('staff_name', data.display_name);
+          location.href = 'staff.html';
+        } catch {
+          alert.textContent = 'サーバーに接続できませんでした。Djangoサーバーが起動しているか確認してください。';
+          alert.className = 'form-alert is-error';
+          alert.hidden = false;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'ログイン';
+        }
+        return;
+      }
+
+      const alert = document.getElementById('manager-login-alert');
+      const btn = document.getElementById('manager-login-btn');
+      const storeId = document.getElementById('manager-store-id').value.trim();
+      const userId = document.getElementById('manager-user-id').value.trim();
+      const pass = document.getElementById('manager-password').value;
+
+      if (!storeId) {
+        document.getElementById('manager-store-id-error').textContent = '店舗IDを入力してください';
+        return;
+      }
+      if (!userId) {
+        document.getElementById('manager-user-id-error').textContent = 'useridを入力してください';
         return;
       }
       if (!pass) {
-        document.getElementById('staff-password-error').textContent = 'パスワードを入力してください';
+        document.getElementById('manager-password-error').textContent = 'パスワードを入力してください';
         return;
       }
 
       btn.disabled = true;
       btn.textContent = '確認中...';
 
-      // ダミー認証（本番はAPIに置き換え）
-      setTimeout(() => {
-        if (code === DUMMY_STORE_CODE && pass === DUMMY_PASSWORD) {
-          sessionStorage.setItem('staff_token', 'dummy-staff-token');
-          sessionStorage.setItem('staff_store', code);
-          location.href = 'staff.html';
-        } else {
-          alert.textContent = '店舗コードまたはパスワードが正しくありません';
+      try {
+        const res = await fetch(`${MANAGER_API_BASE}/managers/login/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ store_id: storeId, user_id: userId, password: pass }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          alert.textContent = data.error || 'ログインに失敗しました';
           alert.className = 'form-alert is-error';
           alert.hidden = false;
-          btn.disabled = false;
-          btn.textContent = 'ログイン';
+          return;
         }
-      }, 600);
+
+        sessionStorage.setItem('manager_token', data.token);
+        sessionStorage.setItem('manager_name', data.display_name);
+        sessionStorage.setItem('manager_store_id', data.store_id || storeId);
+        sessionStorage.setItem('manager_user_id', data.user_id || userId);
+        location.href = 'manager-shift.html';
+      } catch {
+        alert.textContent = 'サーバーに接続できませんでした。Djangoサーバーが起動しているか確認してください。';
+        alert.className = 'form-alert is-error';
+        alert.hidden = false;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ログイン';
+      }
     });
+
+    setMode(currentMode);
   </script>
 </body>
 </html>

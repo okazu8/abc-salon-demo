@@ -55,56 +55,8 @@
                   <label>施術メニュー</label>
                   <span class="tag-required">必須</span>
                 </div>
-                <div class="choice-grid choice-grid--2" id="menu-options">
-                  <div class="choice-card">
-                    <input type="radio" name="menuCourse" id="menu-aroma-120" value="アロマ（脱衣）120分 / ¥19,000" />
-                    <label for="menu-aroma-120">
-                      <span class="choice-title">アロマ（脱衣）120分</span>
-                      <span class="choice-desc">深く休みたい方へ / ¥19,000</span>
-                    </label>
-                  </div>
-
-                  <div class="choice-card">
-                    <input type="radio" name="menuCourse" id="menu-aroma-90" value="アロマ（脱衣）90分 / ¥15,000" />
-                    <label for="menu-aroma-90">
-                      <span class="choice-title">アロマ（脱衣）90分</span>
-                      <span class="choice-desc">全身を整えたい方へ / ¥15,000</span>
-                    </label>
-                  </div>
-
-                  <div class="choice-card">
-                    <input type="radio" name="menuCourse" id="menu-clothed-90" value="アロマ以外（着衣）90分 / ¥15,000" />
-                    <label for="menu-clothed-90">
-                      <span class="choice-title">アロマ以外（着衣）90分</span>
-                      <span class="choice-desc">首肩・腰まわりを含めて調整 / ¥15,000</span>
-                    </label>
-                  </div>
-
-                  <div class="choice-card">
-                    <input type="radio" name="menuCourse" id="menu-clothed-60" value="アロマ以外（着衣）60分 / ¥11,000" />
-                    <label for="menu-clothed-60">
-                      <span class="choice-title">アロマ以外（着衣）60分</span>
-                      <span class="choice-desc">定番の基本コース / ¥11,000</span>
-                    </label>
-                  </div>
-
-                  <div class="choice-card">
-                    <input type="radio" name="menuCourse" id="menu-clothed-30" value="アロマ以外（着衣）30分 / ¥4,000" />
-                    <label for="menu-clothed-30">
-                      <span class="choice-title">アロマ以外（着衣）30分</span>
-                      <span class="choice-desc">短時間リフレッシュ / ¥4,000</span>
-                    </label>
-                  </div>
-
-                  <div class="choice-card">
-                    <input type="radio" name="menuCourse" id="menu-clothed-15" value="アロマ以外（着衣）15分 / ¥2,000" />
-                    <label for="menu-clothed-15">
-                      <span class="choice-title">アロマ以外（着衣）15分</span>
-                      <span class="choice-desc">仕事の合間のクイック利用 / ¥2,000</span>
-                    </label>
-                  </div>
-                </div>
-                <p class="hint">仮ページのため一部コースのみ表示。後で全メニュー版へ差し替え可能。</p>
+                <div id="menu-options"></div>
+                <p class="hint" id="menu-note">実際のプラン情報を読み込み中です。</p>
               </div>
             </div>
           </section>
@@ -115,34 +67,10 @@
               <p>スタッフ希望がある場合は指名を選択してください。</p>
             </div>
             <div class="card__body">
-              <div class="choice-grid choice-grid--3">
-                <div class="choice-card">
-                  <input type="radio" name="nomination" id="nomi-none" value="指名なし" checked />
-                  <label for="nomi-none">
-                    <span class="choice-title">指名なし</span>
-                    <span class="choice-desc"></span>
-                  </label>
-                </div>
-
-                <div class="choice-card">
-                  <input type="radio" name="nomination" id="nomi-staff-a" value="セラピスト A（指名）" />
-                  <label for="nomi-staff-a">
-                    <span class="choice-title">セラピスト A</span>
-                    <span class="choice-desc">指名料 ¥500 / 得意施術 睡眠改善</span>
-                  </label>
-                </div>
-
-                <div class="choice-card">
-                  <input type="radio" name="nomination" id="nomi-staff-b" value="セラピスト B（指名）" />
-                  <label for="nomi-staff-b">
-                    <span class="choice-title">セラピスト B</span>
-                    <span class="choice-desc">指名料 ¥500 / 得意施術 腰痛</span>
-                  </label>
-                </div>
-              </div>
+              <div class="choice-grid choice-grid--3" id="nomination-options"></div>
 
               <div class="staff-note" id="staff-note">
-                指名なしの場合、予約可能枠を広く表示する想定
+                セラピスト情報を読み込み中です。
               </div>
             </div>
           </section>
@@ -150,161 +78,52 @@
           <section class="card">
             <div class="card__head">
               <h2>3. 空き枠を選ぶ</h2>
-              <p>メニューと指名の選択内容に応じた予約可能枠を仮表示しています。</p>
+              <p>直近30日間のカレンダーから、空きのある日程を選択してください。</p>
             </div>
             <div class="card__body">
               <div class="notice-box" style="margin-bottom:16px;">
-                実際の予約システムでは、ここにカレンダー連動の空き枠一覧が表示される想定<br />
-                今はフロントの見た目確認用としてサンプル表示
+                空きありの日を選ぶと、その日の予約可能時間が下に表示されます。<br />
+                空き枠がない日程は「空きなし」と表示されます。
               </div>
 
-              <div class="slots-wrap" id="slots-wrap"></div>
+              <div class="calendar-legend">
+                <span class="calendar-legend__item"><span class="calendar-legend__mark is-open">○</span> 空きあり</span>
+                <span class="calendar-legend__item"><span class="calendar-legend__mark is-few">△</span> 残りわずか</span>
+                <span class="calendar-legend__item"><span class="calendar-legend__mark is-closed">×</span> 空きなし</span>
+              </div>
+
+              <div class="calendar-board">
+                <div class="calendar-toolbar">
+                  <button type="button" class="calendar-nav-btn" id="calendar-prev-month">前の月</button>
+                  <strong id="calendar-month-label">--</strong>
+                  <button type="button" class="calendar-nav-btn" id="calendar-next-month">次の月</button>
+                </div>
+                <div class="availability-weekdays">
+                  <span>月</span>
+                  <span>火</span>
+                  <span>水</span>
+                  <span>木</span>
+                  <span>金</span>
+                  <span>土</span>
+                  <span>日</span>
+                </div>
+                <div class="availability-calendar" id="availability-calendar"></div>
+              </div>
+
+              <div class="slots-panel">
+                <div class="slots-panel__head">
+                  <strong id="selected-date-label">日付を選択してください</strong>
+                  <span id="selected-date-meta">30日以内の空き状況を表示しています</span>
+                </div>
+                <div class="slots-wrap" id="slots-wrap"></div>
+              </div>
+
             </div>
           </section>
 
           <section class="card">
             <div class="card__head">
-              <h2>4. お客様情報を入力</h2>
-              <p>この情報の入力時点で予約完了とする想定</p>
-            </div>
-            <div class="card__body">
-              <div class="field-grid">
-                <div class="field">
-                  <div class="label-row">
-                    <label for="customer-name">お名前</label>
-                    <span class="tag-required">必須</span>
-                  </div>
-                  <input type="text" id="customer-name" name="customerName" placeholder="例：山田 花子" required />
-                </div>
-
-                <div class="field">
-                  <div class="label-row">
-                    <label for="customer-gender">性別</label>
-                    <span class="tag-required">必須</span>
-                  </div>
-                  <select id="customer-gender" name="customerGender" required>
-                    <option value="">選択してください</option>
-                    <option>女性</option>
-                    <option>男性</option>
-                    <option>その他</option>
-                    <option>回答しない</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <div class="label-row">
-                    <label for="customer-birth">生年月日</label>
-                    <span class="tag-required">必須</span>
-                  </div>
-                  <input type="date" id="customer-birth" name="customerBirth" required />
-                </div>
-
-                <div class="field">
-                  <div class="label-row">
-                    <label for="customer-phone">電話番号</label>
-                    <span class="tag-required">必須</span>
-                  </div>
-                  <input type="tel" id="customer-phone" name="customerPhone" placeholder="例：09012345678" required />
-                </div>
-
-                <div class="field">
-                  <div class="label-row">
-                    <label for="customer-email">メールアドレス</label>
-                    <span class="tag-required">必須</span>
-                  </div>
-                  <input type="email" id="customer-email" name="customerEmail" placeholder="例：sample@example.com" required />
-                </div>
-
-                <div class="field full">
-                  <div class="label-row">
-                    <label for="postal-code">住所</label>
-                    <span class="tag-required">必須</span>
-                  </div>
-
-                  <div class="address-block">
-                    <div class="address-search">
-                      <input
-                        type="text"
-                        id="postal-code"
-                        name="postal_code"
-                        inputmode="numeric"
-                        autocomplete="postal-code"
-                        placeholder="郵便番号（例：145-0073）"
-                        maxlength="8"
-                        required
-                      />
-                      <button type="button" class="address-lookup-btn" id="address-lookup-btn">住所検索</button>
-                    </div>
-
-                    <p class="hint">郵便番号を入力して「住所検索」を押すと、都道府県・市区町村・町名まで自動入力します。</p>
-                    <p class="field-error" id="postal-code-error" aria-live="polite"></p>
-
-                    <div class="address-grid">
-                      <div class="field">
-                        <div class="label-row">
-                          <label for="prefecture">都道府県</label>
-                        </div>
-                        <input
-                          type="text"
-                          id="prefecture"
-                          name="prefecture"
-                          autocomplete="address-level1"
-                          placeholder="例：東京都"
-                          required
-                        />
-                      </div>
-
-                      <div class="field">
-                        <div class="label-row">
-                          <label for="city">市区町村・町名</label>
-                        </div>
-                        <input
-                          type="text"
-                          id="city"
-                          name="city"
-                          autocomplete="address-level2"
-                          placeholder="例：大田区北嶺町"
-                          required
-                        />
-                      </div>
-
-                      <div class="field">
-                        <div class="label-row">
-                          <label for="address-line1">番地</label>
-                        </div>
-                        <input
-                          type="text"
-                          id="address-line1"
-                          name="address_line1"
-                          autocomplete="address-line1"
-                          placeholder="例：43-6"
-                          required
-                        />
-                      </div>
-
-                      <div class="field">
-                        <div class="label-row">
-                          <label for="address-line2">建物名・部屋番号</label>
-                          <span class="tag-optional">任意</span>
-                        </div>
-                        <input
-                          type="text"
-                          id="address-line2"
-                          name="address_line2"
-                          autocomplete="address-line2"
-                          placeholder="例：○○マンション301号室"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="card">
-            <div class="card__head">
-              <h2>5. 事前問診票</h2>
+              <h2>4. 事前問診票</h2>
               <p>任意入力。あらかじめご記入いただくと、当日のご案内をよりスムーズに進めやすくなります。</p>
             </div>
             <div class="card__body section-stack">
@@ -456,18 +275,6 @@
                 <dt>日時</dt>
                 <dd id="summary-slot">未選択</dd>
               </div>
-              <div class="summary-row">
-                <dt>お名前</dt>
-                <dd id="summary-name">未入力</dd>
-              </div>
-              <div class="summary-row">
-                <dt>電話番号</dt>
-                <dd id="summary-phone">未入力</dd>
-              </div>
-              <div class="summary-row">
-                <dt>メール</dt>
-                <dd id="summary-email">未入力</dd>
-              </div>
             </dl>
 
             <div class="summary-note" id="bonus-note">
@@ -484,7 +291,7 @@
             <div class="notice-box">
               急性のけが、強い炎症、医療機関での確認が望ましい症状がある場合は、
               施術より先に受診をご案内する運用が適しています。<br /><br />
-              このページはデモ用のため、送信しても実際の予約登録は行われません。
+              予約確定後に確認メールを送信し、カレンダー登録（Google / .ics）も可能です。
             </div>
           </section>
         </aside>
@@ -503,9 +310,11 @@
       <span class="success-modal__badge">RESERVATION COMPLETE</span>
       <h3>ご予約ありがとうございます</h3>
       <p id="success-text">
-        ご予約内容を受け付けました。実際の運用では、このあと確認メール送信・マイページ反映などに進む想定です。
+        ご予約内容を受け付けました。
       </p>
       <div class="success-modal__actions">
+        <a href="#" target="_blank" rel="noopener" class="btn btn-outline" id="google-calendar-link" hidden>Googleカレンダーに追加</a>
+        <a href="#" class="btn btn-outline" id="ics-download-link" hidden>カレンダー(.ics)をダウンロード</a>
         <a href="index.html" class="btn btn-outline">トップへ戻る</a>
         <button type="button" class="btn btn-primary" id="close-success">閉じる</button>
       </div>

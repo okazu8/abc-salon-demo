@@ -112,6 +112,7 @@ if (signupForm) {
     const lastNameInput = document.getElementById('last-name');
     const firstNameInput = document.getElementById('first-name');
     const emailInput = document.getElementById('signup-email');
+    const phoneInput = document.getElementById('signup-phone');
     const passwordInput = document.getElementById('signup-password');
     const confirmInput = document.getElementById('signup-password-confirm');
 
@@ -121,6 +122,7 @@ if (signupForm) {
       [lastNameInput, 'last-name-error'],
       [firstNameInput, 'first-name-error'],
       [emailInput, 'signup-email-error'],
+      [phoneInput, 'signup-phone-error'],
       [passwordInput, 'signup-password-error'],
       [confirmInput, 'signup-password-confirm-error'],
     ].forEach(([el, id]) => setFieldError(el, document.getElementById(id), ''));
@@ -137,6 +139,13 @@ if (signupForm) {
     }
     if (!emailInput.value) {
       setFieldError(emailInput, document.getElementById('signup-email-error'), 'メールアドレスを入力してください');
+      hasError = true;
+    }
+    if (!phoneInput.value.trim()) {
+      setFieldError(phoneInput, document.getElementById('signup-phone-error'), '電話番号を入力してください');
+      hasError = true;
+    } else if (!/^\+?[0-9\-]{7,20}$/.test(phoneInput.value.trim())) {
+      setFieldError(phoneInput, document.getElementById('signup-phone-error'), '電話番号の形式が正しくありません');
       hasError = true;
     }
     if (passwordInput.value.length < 8) {
@@ -160,6 +169,7 @@ if (signupForm) {
           last_name: lastNameInput.value.trim(),
           first_name: firstNameInput.value.trim(),
           login_email: emailInput.value,
+          phone_number: phoneInput.value.trim(),
           password: passwordInput.value,
         }),
       });

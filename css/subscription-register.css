@@ -1,0 +1,112 @@
+.subreg-hero {
+  padding: calc(var(--header-h) + 34px) 0 28px;
+  background: linear-gradient(180deg, #efe7dc 0%, #f7f2eb 100%);
+}
+
+.subreg-title {
+  margin: 10px 0 12px;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.subreg-lead {
+  margin: 0;
+  color: var(--muted);
+  max-width: 70ch;
+}
+
+.subreg-grid {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  gap: 20px;
+}
+
+.subreg-card {
+  padding: 22px;
+}
+
+.subreg-card h2 {
+  margin: 0 0 10px;
+}
+
+.subreg-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.plan-list {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.plan-item {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.plan-item:hover,
+.plan-item.is-selected {
+  border-color: var(--accent);
+  background: #fcf7f1;
+}
+
+.plan-item h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.plan-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.confirm-panel {
+  min-height: 180px;
+  margin-top: 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.confirm-panel.is-empty {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.confirm-panel h3 {
+  margin: 0 0 10px;
+}
+
+.confirm-list {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.confirm-actions {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.purchase-message {
+  margin: 12px 0 0;
+  min-height: 1.2em;
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+
+@media (max-width: 900px) {
+  .subreg-grid {
+    grid-template-columns: 1fr;
+  }
+}
