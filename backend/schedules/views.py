@@ -11,7 +11,7 @@ from rest_framework_simplejwt.tokens import RefreshToken, AccessToken
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 
 from masters.models import StaffMaster
-from .models import ManagerAccount, ShiftRequest, ShiftSchedule
+from .models import ManagerAccount, ShiftRequest, ShiftSchedule, StoreBusinessHours, MonthlyBusinessCalendar, StoreSettings, StaffWorkingHours
 
 
 def _hash_password(password: str) -> str:
@@ -316,3 +316,272 @@ def upsert_schedule(request):
         'created': created,
         'schedule': _serialize_schedule(schedule),
     })
+
+
+# ── 店舗設定ヘルパー ────────────────────────────────────────
+
+def _get_setting(key: str, default: str = '') -> str:
+    try:
+        return StoreSettings.objects.get(key=key).value
+    except StoreSettings.DoesNotExist:
+        return default
+
+
+def _set_setting(key: str, value: str) -> None:
+    StoreSettings.objects.update_or_create(key=key, defaults={'value': value})
+
+
+# ── 曜日別営業時間マスタ ────────────────────────────────────
+
+_DEFAULT_HOURS = [
+    (0, True,  '10:00', '22:00'),
+    (1, True,  '10:00', '22:00'),
+    (2, True,  '10:00', '22:00'),
+    (3, True,  '10:00', '22:00'),
+    (4, True,  '10:00', '22:00'),
+    (5, True,  '10:00', '22:00'),
+    (6, False, None,    None),
+]
+
+
+def _ensure_default_business_hours():
+    if not StoreBusinessHours.objects.exists():
+        for day, is_open, open_t, close_t in _DEFAULT_HOURS:
+            StoreBusinessHours.objects.get_or_create(
+                day_of_week=day,
+                defaults={'is_open': is_open, 'open_time': open_t, 'close_time': close_t},
+            )
+
+
+def _serialize_business_hours(h: StoreBusinessHours):
+    return {
+        'day_of_week': h.day_of_week,
+        'day_label': h.get_day_of_week_display(),
+        'is_open': h.is_open,
+        'open_time': h.open_time.strftime('%H:%M') if h.open_time else None,
+        'close_time': h.close_time.strftime('%H:%M') if h.close_time else None,
+    }
+
+
+def _serialize_calendar_day(c: MonthlyBusinessCalendar):
+    return {
+        'date': c.calendar_date.isoformat(),
+        'day_of_week': c.calendar_date.weekday(),
+        'is_open': c.is_open,
+        'open_time': c.open_time.strftime('%H:%M') if c.open_time else None,
+        'close_time': c.close_time.strftime('%H:%M') if c.close_time else None,
+        'is_holiday': c.is_holiday,
+        'holiday_name': c.holiday_name,
+        'confirmed': c.confirmed,
+        'saved': True,
+    }
+
+
+@require_GET
+def get_business_hours(request):
+    manager, error = _manager_from_request(request)
+    if error:
+        return error
+    _ensure_default_business_hours()
+    hours = StoreBusinessHours.objects.all()
+    holidays_closed = _get_setting('holidays_closed', 'true') == 'true'
+    return JsonResponse({
+        'business_hours': [_serialize_business_hours(h) for h in hours],
+        'holidays_closed': holidays_closed,
+    })
+
+
+@csrf_exempt
+def update_business_hours(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    manager, error = _manager_from_request(request)
+    if error:
+        return error
+    try:
+        body = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'リクエスト形式が正しくありません'}, status=400)
+
+    for item in body.get('business_hours', []):
+        day = item.get('day_of_week')
+        if day is None:
+            continue
+        StoreBusinessHours.objects.update_or_create(
+            day_of_week=day,
+            defaults={
+                'is_open': item.get('is_open', True),
+                'open_time': item.get('open_time') or None,
+                'close_time': item.get('close_time') or None,
+            },
+        )
+
+    if 'holidays_closed' in body:
+        _set_setting('holidays_closed', 'true' if body['holidays_closed'] else 'false')
+
+    hours = StoreBusinessHours.objects.all()
+    holidays_closed = _get_setting('holidays_closed', 'true') == 'true'
+    return JsonResponse({
+        'business_hours': [_serialize_business_hours(h) for h in hours],
+        'holidays_closed': holidays_closed,
+    })
+
+
+# ── 月別営業カレンダー ────────────────────────────────────
+
+@require_GET
+def get_business_calendar(request):
+    manager, error = _manager_from_request(request)
+    if error:
+        return error
+
+    month_str = request.GET.get('month')
+    start, end = _month_range(month_str)
+    _ensure_default_business_hours()
+
+    existing = {
+        c.calendar_date: c
+        for c in MonthlyBusinessCalendar.objects.filter(calendar_date__range=(start, end))
+    }
+    hours_by_dow = {h.day_of_week: h for h in StoreBusinessHours.objects.all()}
+
+    days = []
+    current = start
+    while current <= end:
+        if current in existing:
+            days.append(_serialize_calendar_day(existing[current]))
+        else:
+            bh = hours_by_dow.get(current.weekday())
+            days.append({
+                'date': current.isoformat(),
+                'day_of_week': current.weekday(),
+                'is_open': bh.is_open if bh else False,
+                'open_time': bh.open_time.strftime('%H:%M') if bh and bh.open_time else None,
+                'close_time': bh.close_time.strftime('%H:%M') if bh and bh.close_time else None,
+                'is_holiday': False,
+                'holiday_name': '',
+                'confirmed': False,
+                'saved': False,
+            })
+        current += timedelta(days=1)
+
+    return JsonResponse({'month': start.strftime('%Y-%m'), 'days': days})
+
+
+@csrf_exempt
+def save_business_calendar(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    manager, error = _manager_from_request(request)
+    if error:
+        return error
+    try:
+        body = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'リクエスト形式が正しくありません'}, status=400)
+
+    days = body.get('days', [])
+    confirmed = bool(body.get('confirmed', False))
+    saved = 0
+    for d in days:
+        calendar_date = d.get('date')
+        if not calendar_date:
+            continue
+        MonthlyBusinessCalendar.objects.update_or_create(
+            calendar_date=calendar_date,
+            defaults={
+                'is_open': d.get('is_open', False),
+                'open_time': d.get('open_time') or None,
+                'close_time': d.get('close_time') or None,
+                'is_holiday': d.get('is_holiday', False),
+                'holiday_name': d.get('holiday_name', ''),
+                'confirmed': confirmed,
+            },
+        )
+        saved += 1
+
+    return JsonResponse({'saved': saved, 'confirmed': confirmed})
+
+
+# ── スタッフ別曜日稼働時間 ─────────────────────────────────
+
+def _ensure_default_staff_working_hours():
+    _ensure_default_business_hours()
+    store_hours = {h.day_of_week: h for h in StoreBusinessHours.objects.all()}
+    staffs = StaffMaster.objects.filter(active_flag=True)
+    for staff in staffs:
+        existing = set(StaffWorkingHours.objects.filter(staff=staff).values_list('day_of_week', flat=True))
+        for dow in range(7):
+            if dow not in existing:
+                bh = store_hours.get(dow)
+                StaffWorkingHours.objects.create(
+                    staff=staff,
+                    day_of_week=dow,
+                    is_working=bh.is_open if bh else (dow < 5),
+                    start_time=bh.open_time if bh and bh.is_open else None,
+                    end_time=bh.close_time if bh and bh.is_open else None,
+                )
+
+
+@require_GET
+def get_staff_working_hours(request):
+    manager, error = _manager_from_request(request)
+    if error:
+        return error
+
+    _ensure_default_staff_working_hours()
+
+    result = {}
+    for h in StaffWorkingHours.objects.filter(staff__active_flag=True).order_by('staff_id', 'day_of_week'):
+        sid = str(h.staff_id)
+        if sid not in result:
+            result[sid] = {}
+        result[sid][h.day_of_week] = {
+            'is_working': h.is_working,
+            'start_time': h.start_time.strftime('%H:%M') if h.start_time else None,
+            'end_time': h.end_time.strftime('%H:%M') if h.end_time else None,
+        }
+
+    return JsonResponse({'staff_working_hours': result})
+
+
+@csrf_exempt
+def update_staff_working_hours(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    manager, error = _manager_from_request(request)
+    if error:
+        return error
+    try:
+        body = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'リクエスト形式が正しくありません'}, status=400)
+
+    staff_id = body.get('staff_id')
+    working_hours = body.get('working_hours', {})
+
+    try:
+        staff = StaffMaster.objects.get(staff_id=staff_id, active_flag=True)
+    except StaffMaster.DoesNotExist:
+        return JsonResponse({'error': 'スタッフが見つかりません'}, status=404)
+
+    for dow_str, wh in working_hours.items():
+        StaffWorkingHours.objects.update_or_create(
+            staff=staff,
+            day_of_week=int(dow_str),
+            defaults={
+                'is_working': bool(wh.get('is_working', True)),
+                'start_time': wh.get('start_time') or None,
+                'end_time': wh.get('end_time') or None,
+            },
+        )
+
+    updated = {
+        str(h.day_of_week): {
+            'is_working': h.is_working,
+            'start_time': h.start_time.strftime('%H:%M') if h.start_time else None,
+            'end_time': h.end_time.strftime('%H:%M') if h.end_time else None,
+        }
+        for h in StaffWorkingHours.objects.filter(staff=staff)
+    }
+    return JsonResponse({'staff_id': staff_id, 'working_hours': updated})

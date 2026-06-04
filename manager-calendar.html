@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC SALON | 月別営業カレンダー設定</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/manager.css" />
+</head>
+<body class="manager-body">
+  <script>
+    if (!sessionStorage.getItem('manager_token')) {
+      location.replace('staff-login.html?mode=manager');
+    }
+  </script>
+
+  <!-- ページ上部トースト -->
+  <div id="page-toast" class="page-toast" aria-live="polite"></div>
+
+  <header class="manager-header">
+    <div class="manager-header__inner">
+      <span class="manager-logo">ABC SALON <small>SHIFT MANAGER</small></span>
+      <div class="manager-header__right">
+        <a href="manager-shift.html" class="btn btn-outline btn-sm">シフト管理</a>
+        <span class="manager-store-badge" id="manager-name-badge">Manager</span>
+        <button class="btn btn-outline btn-sm" id="manager-logout-btn">ログアウト</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="manager-main">
+    <div class="cal-wizard-wrap">
+
+      <!-- ステップインジケーター -->
+      <div class="wizard-steps">
+        <div class="wizard-step active" data-step="1">
+          <span class="step-num">1</span>
+          <span class="step-label">月を選ぶ</span>
+        </div>
+        <div class="wizard-step-sep"></div>
+        <div class="wizard-step" data-step="2">
+          <span class="step-num">2</span>
+          <span class="step-label">営業日を設定</span>
+        </div>
+        <div class="wizard-step-sep"></div>
+        <div class="wizard-step" data-step="3">
+          <span class="step-num">3</span>
+          <span class="step-label">確認・確定</span>
+        </div>
+        <div class="wizard-step-sep"></div>
+        <div class="wizard-step" data-step="4">
+          <span class="step-num">4</span>
+          <span class="step-label">シフト割り当て</span>
+        </div>
+      </div>
+
+      <!-- Step 1: 月選択 -->
+      <div class="wizard-panel active" id="step-1">
+        <div class="manager-card">
+          <div class="card-head">
+            <div>
+              <h2>月を選んで祝日を取得</h2>
+              <p>対象月を選択し、曜日ごとの営業時間を確認・編集してから次のステップへ進みます。</p>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <!-- 対象月 -->
+            <div class="step1-month-row">
+              <div class="form-group" style="margin:0">
+                <label for="month-picker">対象月</label>
+                <input type="month" id="month-picker" />
+              </div>
+            </div>
+
+            <!-- 曜日ごとの営業時間設定 -->
+            <div class="step1-bh-section">
+              <div class="step1-bh-head">
+                <h3 class="bh-section-title">曜日ごとの営業時間設定</h3>
+                <button class="btn btn-outline btn-sm" id="save-bh-btn">設定を保存</button>
+              </div>
+              <p class="bh-desc">この設定が各月の初期値になります。祝日の扱いも以下で設定できます。</p>
+              <div id="bh-table-wrap">
+                <p class="empty-state">読み込み中...</p>
+              </div>
+            </div>
+
+            <!-- 次へボタン -->
+            <div class="form-actions" style="margin-top:20px">
+              <button class="btn btn-primary" id="go-step2-btn">次へ：営業日を設定</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: 営業日設定 -->
+      <div class="wizard-panel" id="step-2">
+        <div class="manager-card">
+          <div class="card-head">
+            <div>
+              <h2>営業日・時間を設定</h2>
+              <p id="step2-subtitle">各日を確認し、必要に応じて変更してください。祝日は自動で休業日になっています。</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="step2-calendar"></div>
+            <div class="form-actions" style="margin-top:20px">
+              <button class="btn btn-outline" id="back-step1-btn">戻る</button>
+              <button class="btn btn-primary" id="go-step3-btn">確認へ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: 確認・確定 -->
+      <div class="wizard-panel" id="step-3">
+        <div class="manager-card">
+          <div class="card-head">
+            <div>
+              <h2>確認・確定</h2>
+              <p>内容を確認して「この内容で確定する」を押してください。</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="step3-summary"></div>
+            <div id="confirm-alert" class="form-alert" style="margin-top:12px" hidden></div>
+            <div class="form-actions" style="margin-top:20px">
+              <button class="btn btn-outline" id="back-step2-btn">戻る</button>
+              <button class="btn btn-primary" id="confirm-btn">この内容で確定する</button>
+              <button class="btn btn-primary" id="go-step4-btn" hidden>次へ：シフトを割り当て</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: スタッフ割り当て -->
+      <div class="wizard-panel" id="step-4">
+        <div class="manager-card">
+          <div class="card-head">
+            <div>
+              <h2>スタッフ割り当て</h2>
+              <p id="step4-subtitle">各営業日にスタッフのシフトを設定してください。</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="step4-layout">
+
+              <!-- 左：スタッフ一覧 & 曜日別稼働設定 -->
+              <aside id="step4-left-panel" class="step4-left-panel">
+                <p class="empty-state">読み込み中...</p>
+              </aside>
+
+              <!-- 右：日別割り当て & 集計 -->
+              <div class="step4-right-panel">
+                <div id="step4-shift-wrap"></div>
+                <div class="step4-summary-section">
+                  <h3 class="bh-section-title" style="margin:28px 0 10px">スタッフ別集計</h3>
+                  <div id="step4-staff-summary">
+                    <p class="empty-state" style="padding:16px 0">スタッフが割り当てられていません</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div id="step4-alert" class="form-alert" style="margin-top:16px" hidden></div>
+            <div class="form-actions" style="margin-top:20px">
+              <button class="btn btn-outline" id="back-step3-btn">戻る</button>
+              <button class="btn btn-outline" id="skip-step4-btn">スキップして完了</button>
+              <button class="btn btn-primary" id="save-shifts-btn">保存して完了</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="js/manager-calendar.js"></script>
+</body>
+</html>

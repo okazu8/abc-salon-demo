@@ -3,6 +3,85 @@ from django.db import models
 from masters.models import StaffMaster
 
 
+class StoreSettings(models.Model):
+    """店舗全体の設定キー・バリューストア"""
+    key = models.CharField(max_length=64, unique=True)
+    value = models.TextField()
+
+    class Meta:
+        db_table = 'store_settings'
+
+    def __str__(self):
+        return f'{self.key}={self.value}'
+
+
+class StaffWorkingHours(models.Model):
+    """スタッフごとの曜日別デフォルト稼働時間（Python weekday準拠: 0=月…6=日）"""
+    DAY_CHOICES = [
+        (0, '月曜日'), (1, '火曜日'), (2, '水曜日'), (3, '木曜日'),
+        (4, '金曜日'), (5, '土曜日'), (6, '日曜日'),
+    ]
+    staff = models.ForeignKey(StaffMaster, on_delete=models.CASCADE, related_name='working_hours', verbose_name='スタッフ')
+    day_of_week = models.IntegerField(choices=DAY_CHOICES, verbose_name='曜日')
+    is_working = models.BooleanField(default=True, verbose_name='稼働')
+    start_time = models.TimeField(null=True, blank=True, verbose_name='開始時刻')
+    end_time = models.TimeField(null=True, blank=True, verbose_name='終了時刻')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'staff_working_hours'
+        verbose_name = 'スタッフ別曜日稼働時間'
+        ordering = ['staff', 'day_of_week']
+        constraints = [
+            models.UniqueConstraint(fields=['staff', 'day_of_week'], name='uniq_staff_working_hours'),
+        ]
+
+    def __str__(self):
+        return f'{self.staff} - {self.get_day_of_week_display()}'
+
+
+class StoreBusinessHours(models.Model):
+    """曜日ごとのデフォルト営業時間マスタ（0=月…6=日, Python weekday() 準拠）"""
+    DAY_CHOICES = [
+        (0, '月曜日'), (1, '火曜日'), (2, '水曜日'), (3, '木曜日'),
+        (4, '金曜日'), (5, '土曜日'), (6, '日曜日'),
+    ]
+    day_of_week = models.IntegerField(choices=DAY_CHOICES, unique=True, verbose_name='曜日')
+    is_open = models.BooleanField(default=True, verbose_name='営業日')
+    open_time = models.TimeField(null=True, blank=True, verbose_name='開始時刻')
+    close_time = models.TimeField(null=True, blank=True, verbose_name='終了時刻')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'store_business_hours'
+        verbose_name = '曜日別営業時間'
+        ordering = ['day_of_week']
+
+    def __str__(self):
+        return self.get_day_of_week_display()
+
+
+class MonthlyBusinessCalendar(models.Model):
+    """月別営業カレンダー（マネージャーが確定した日付ごとの営業設定）"""
+    calendar_date = models.DateField(unique=True, verbose_name='日付')
+    is_open = models.BooleanField(default=True, verbose_name='営業日')
+    open_time = models.TimeField(null=True, blank=True, verbose_name='開始時刻')
+    close_time = models.TimeField(null=True, blank=True, verbose_name='終了時刻')
+    is_holiday = models.BooleanField(default=False, verbose_name='祝日')
+    holiday_name = models.CharField(max_length=100, blank=True, verbose_name='祝日名')
+    confirmed = models.BooleanField(default=False, verbose_name='確定済み')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'monthly_business_calendar'
+        verbose_name = '月別営業カレンダー'
+        ordering = ['calendar_date']
+
+    def __str__(self):
+        return str(self.calendar_date)
+
+
 class ManagerAccount(models.Model):
     """マネージャーアカウント"""
     manager_account_id = models.BigAutoField(primary_key=True)
