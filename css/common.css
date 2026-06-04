@@ -323,6 +323,23 @@ textarea:focus {
   line-height: 1.7;
 }
 
+.notice-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.notice-row + .notice-row {
+  margin-top: 10px;
+}
+
+.notice-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  min-width: 72px;
+}
+
 .footer {
   padding: 42px 0 28px;
   background: #f0e9e1;

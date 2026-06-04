@@ -55,6 +55,23 @@
   font-size: 1rem;
 }
 
+.hero-dash .notice-box {
+  background: #fff;
+  border: 1.5px solid var(--line);
+  box-shadow: 0 4px 16px rgba(44, 33, 22, 0.08);
+}
+
+.hero-dash .notice-box .notice-label {
+  font-size: 0.76rem;
+  color: var(--muted);
+  min-width: 80px;
+}
+
+.hero-dash .notice-box strong {
+  font-size: 1rem;
+  color: var(--text);
+}
+
 .quick-summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -802,6 +819,22 @@
 }
 
 @media (max-width: 840px) {
+  /* common.css の display:none を上書きしてボタン類のみヘッダーに表示 */
+  .site-nav {
+    display: flex;
+    gap: 8px;
+  }
+
+  .site-nav a:not(.btn) {
+    display: none;
+  }
+
+  .site-nav .btn {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 0.82rem;
+  }
+
   .history-item,
   .follow-item {
     grid-template-columns: 1fr;
@@ -852,4 +885,22 @@
     padding: 0 8px;
     font-size: 0.66rem;
   }
+}
+
+/* デモ説明文の統一スタイル */
+.section-desc,
+.card__head p,
+.check-note,
+.side-box p,
+.demo-note {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.section-desc::before,
+.card__head p::before,
+.check-note::before,
+.side-box p::before,
+.demo-note::before {
+  content: "ℹ️\00a0";
 }

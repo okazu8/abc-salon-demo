@@ -52,6 +52,19 @@
     }
   }
 
+  function setSubscriptionInfo(planName, remaining) {
+    const noticePlan = document.getElementById('notice-plan-name');
+    const noticeRemaining = document.getElementById('notice-remaining');
+    const summarySubscription = document.getElementById('summary-subscription');
+
+    const planText = planName || '未契約';
+    const remainingText = remaining != null ? `${remaining}回` : '—';
+
+    if (noticePlan) noticePlan.textContent = planText;
+    if (noticeRemaining) noticeRemaining.textContent = remainingText;
+    if (summarySubscription) summarySubscription.textContent = `${planText} / 残${remainingText}`;
+  }
+
   function logout() {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('customer_name');
@@ -99,11 +112,13 @@
         setCustomerName(data.name);
       }
       setLastVisit(data.last_visit_at, data.last_visit_plan_name);
+      setSubscriptionInfo(data.subscription_plan_name, data.subscription_remaining);
     } catch {
       // サーバー接続不可の場合はローカルのキャッシュ名前で表示継続
       const name = localStorage.getItem('customer_name') || '';
       if (name) setCustomerName(name);
       setLastVisit(null, '');
+      setSubscriptionInfo(null, null);
     }
   })();
 </script>
@@ -132,7 +147,7 @@
       <div class="hero-dash__top">
         <div>
           <h1>こんにちは、<br><span id="customer-name">ゲスト</span>さま</h1>
-          <p>
+          <p class="demo-note">
             前回の施術内容、今週のアフターフォロー、次回予約の目安を
             ひとつの画面で確認できる仮マイページです。<br>
             「いま見るべきもの」が上に来る構成にしています。
@@ -140,9 +155,14 @@
         </div>
 
         <div class="notice-box">
-          直近の来店から <strong>5日目</strong>。今週は「睡眠の質」と「首肩の力み」をテーマに、
-          夜の過ごし方を少し整える想定です。<br><br>
-          次回予約の目安：<strong>あと1〜2週間以内</strong>（ダミー表示）
+          <div class="notice-row">
+            <span class="notice-label">会員種別</span>
+            <strong id="notice-plan-name">読み込み中...</strong>
+          </div>
+          <div class="notice-row">
+            <span class="notice-label">サブスク残量</span>
+            <strong id="notice-remaining">読み込み中...</strong>
+          </div>
         </div>
       </div>
 
@@ -359,7 +379,7 @@
 
           <article class="reserve-card">
             <h3>サブスクを登録する</h3>
-            <p>
+            <p class="demo-note">
               まず商品説明を確認し、次の画面で登録内容を確認してから購入確定できます。
             </p>
             <a href="subscription-register.html" class="btn btn-primary">サブスク登録へ進む</a>
@@ -367,7 +387,7 @@
 
           <article class="reserve-card">
             <h3>プラン詳細を見る</h3>
-            <p>
+            <p class="demo-note">
               各プランの月額・利用分・通常価格換算との比較を確認できます。
             </p>
             <a href="subscription.html" class="btn btn-outline">サブスク説明ページへ</a>
@@ -553,7 +573,7 @@
 
           <article class="reserve-card">
             <h3>おすすめコースで予約</h3>
-            <p>
+            <p class="demo-note">
               睡眠と首肩の緊張がテーマのため、次回は90分〜120分を候補として提案する想定です。
             </p>
             <a href="reserve.html" class="btn btn-outline">おすすめコースを見る</a>
@@ -561,7 +581,7 @@
 
           <article class="reserve-card">
             <h3>空き枠から選ぶ</h3>
-            <p>
+            <p class="demo-note">
               日時優先で予約したい方向け。空き枠一覧へ進み、都合のよい時間から選ぶ導線です。
             </p>
             <a href="reserve.html" class="btn btn-outline">空き枠を見る</a>

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.swp
+.DS_Store
+db.sqlite3
+*.sqlite3
+*.log
+.env
+.git/
+.gitignore
+node_modules/
+npm-debug.log
