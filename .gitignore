@@ -28,3 +28,6 @@ db.sqlite3
 # python
 __pycache__
 *.pyc
+
+# claude
+.claude/
